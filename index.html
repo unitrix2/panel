@@ -6,30 +6,39 @@
 <title>Railway Board Generator</title>
 <script>
 (async function () {
-  var CENTRAL = "https://cnb-depot.clickworld.workers.dev";
+  var ALLOWED = ["https://cnb-depot.clickworld.workers.dev", "https://ncccnb.vercel.app"];
+  var TOOL_ID = "94b21b82-e78e-4267-aaaa-811e72a64ca8";
   var h = new URLSearchParams(location.hash.slice(1));
   var ticket = h.get("sso_ticket");
+  var origin = ALLOWED.indexOf(h.get("sso_origin")) !== -1 ? h.get("sso_origin") : (sessionStorage.getItem("cnb_sso_origin") || ALLOWED[0]);
   if (ticket) {
+    sessionStorage.setItem("cnb_sso_origin", origin);
     history.replaceState(null, "", location.pathname + location.search);
+  }
+  var pol = await fetch(origin + "/api/tools/" + TOOL_ID + "/policy").then(function(x){return x.json();}).catch(function(){return {ssoMode:"CENTRAL_SSO_STRICT"};});
+  if (pol && pol.ssoMode === "PUBLIC_OPEN") return;
+  if (ticket) {
     try {
-      var r = await fetch(CENTRAL + "/api/auth/sso/introspect", {
+      var r = await fetch(origin + "/api/auth/sso/introspect", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token: ticket })
       }).then(function (x) { return x.json(); });
       if (r && r.active) {
-        sessionStorage.setItem("cnb_sso_user", JSON.stringify(r.account));
+        if (pol.ssoMode !== "APP_ONLY") sessionStorage.setItem("cnb_sso_user", JSON.stringify(r.account));
         window.__CNB_SSO_USER__ = r.account;
         return;
       }
     } catch (e) {}
   }
-  var cached = sessionStorage.getItem("cnb_sso_user");
-  if (cached) {
-    try { window.__CNB_SSO_USER__ = JSON.parse(cached); return; } catch (e) {}
+  if (pol.ssoMode !== "APP_ONLY") {
+    var cached = sessionStorage.getItem("cnb_sso_user");
+    if (cached) {
+      try { window.__CNB_SSO_USER__ = JSON.parse(cached); return; } catch (e) {}
+    }
   }
   document.documentElement.style.visibility = "hidden";
-  location.replace(CENTRAL + "/login?returnTo=" + encodeURIComponent(location.origin + location.pathname));
+  location.replace(origin + "/login?returnTo=" + encodeURIComponent(location.origin + location.pathname));
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
