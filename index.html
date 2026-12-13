@@ -4,6 +4,34 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Railway Board Generator</title>
+<script>
+(async function () {
+  var CENTRAL = "https://cnb-depot.clickworld.workers.dev";
+  var h = new URLSearchParams(location.hash.slice(1));
+  var ticket = h.get("sso_ticket");
+  if (ticket) {
+    history.replaceState(null, "", location.pathname + location.search);
+    try {
+      var r = await fetch(CENTRAL + "/api/auth/sso/introspect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: ticket })
+      }).then(function (x) { return x.json(); });
+      if (r && r.active) {
+        sessionStorage.setItem("cnb_sso_user", JSON.stringify(r.account));
+        window.__CNB_SSO_USER__ = r.account;
+        return;
+      }
+    } catch (e) {}
+  }
+  var cached = sessionStorage.getItem("cnb_sso_user");
+  if (cached) {
+    try { window.__CNB_SSO_USER__ = JSON.parse(cached); return; } catch (e) {}
+  }
+  document.documentElement.style.visibility = "hidden";
+  location.replace(CENTRAL + "/login?returnTo=" + encodeURIComponent(location.origin + location.pathname));
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
