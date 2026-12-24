@@ -2042,6 +2042,9 @@ input[type=range]:active::-moz-range-thumb{transform:scale(1.4);box-shadow:0 0 0
 .tb-pv-board{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.16);border-radius:3px;padding:14px;display:flex;justify-content:center;max-width:100%;overflow:auto}
 .tb-pv-stickers{display:flex;flex-wrap:wrap;gap:12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.16);border-radius:3px;padding:14px;width:100%;max-width:780px}
 </style>
+<link rel="stylesheet" href="./studio.css">
+<link rel="manifest" href="./panel.webmanifest">
+<meta name="theme-color" content="#17233f">
 </head>
 <body class="light">
 
@@ -2071,7 +2074,7 @@ input[type=range]:active::-moz-range-thumb{transform:scale(1.4);box-shadow:0 0 0
     <button class="nav-item" onclick="showSec('qc',this)" data-tooltip="Unit & Quantity Converter"><i data-lucide="calculator" class="ic"></i><span>Unit &amp; Qty Converter</span></button>
   </nav>
 
-  <div class="sidebar-footer">
+  <div class="sidebar-footer"><button class="btn btn-s sbw-btn" onclick="Projects.open()" data-tooltip="Projects & settings">▤ <span>Projects & settings</span></button>
     <div class="theme-row">
       <div class="tdots">
         <div class="tdot on" style="background:#ff4626" onclick="setTheme('',this)" title="OM Coral (Default)"></div>
@@ -2096,11 +2099,13 @@ input[type=range]:active::-moz-range-thumb{transform:scale(1.4);box-shadow:0 0 0
 
 <div class="content">
 <div class="content-header">
+<button class="mobile menu-trigger" aria-label="Navigation" aria-expanded="false">☰</button>
   <div>
     <h2 id="sec-title">Destination Board</h2>
     <p id="sec-sub">Destination boards (Bilingual / Normal) with coach route panels</p>
   </div>
-  <div class="header-badges" style="display:flex;align-items:center;gap:10px">
+  <button class="mobile save-state" onclick="Projects.open()">Projects</button>
+<div class="header-badges" style="display:flex;align-items:center;gap:10px">
     <div class="badge-creator" title="Created with pride by Salman">
       <span class="creator-sparkle">✨</span>
       <span class="creator-tag">Created by</span>
@@ -2214,9 +2219,9 @@ input[type=range]:active::-moz-range-thumb{transform:scale(1.4);box-shadow:0 0 0
   <div class="card g2">
     <div class="ctitle"><span class="cti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span>Destination Board Size</div>
     <div class="fg3">
-      <div class="fgrp"><label>Width (px)</label><div class="numslide"><input type="range" id="bi-bw-r" min="300" max="1000" value="700" oninput="document.getElementById('bi-bw').value=this.value;dimChange('bi')"><div class="stepper-wrap"><input type="number" id="bi-bw" min="300" max="1000" value="700" oninput="document.getElementById('bi-bw-r').value=this.value;dimChange('bi')"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onmousedown="startHoldStep('bi-bw',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onmousedown="startHoldStep('bi-bw',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
-      <div class="fgrp"><label>Height (px)</label><div class="numslide"><input type="range" id="bi-bh-r" min="80" max="400" value="150" oninput="document.getElementById('bi-bh').value=this.value;dimChange('bi')"><div class="stepper-wrap"><input type="number" id="bi-bh" min="80" max="400" value="150" oninput="document.getElementById('bi-bh-r').value=this.value;dimChange('bi')"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onmousedown="startHoldStep('bi-bh',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onmousedown="startHoldStep('bi-bh',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
-      <div class="fgrp"><label>Border (px)</label><div class="numslide"><input type="range" id="bi-bdw-r" min="1" max="8" value="3" oninput="document.getElementById('bi-bdw').value=this.value;dimChange('bi')"><div class="stepper-wrap"><input type="number" id="bi-bdw" min="1" max="8" value="3" oninput="document.getElementById('bi-bdw-r').value=this.value;dimChange('bi')"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onmousedown="startHoldStep('bi-bdw',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onmousedown="startHoldStep('bi-bdw',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
+      <div class="fgrp"><label>Width (px)</label><div class="numslide"><input type="range" id="bi-bw-r" min="300" max="1000" value="700" oninput="document.getElementById('bi-bw').value=this.value;dimChange('bi')"><div class="stepper-wrap"><input type="number" id="bi-bw" min="300" max="1000" value="700" oninput="document.getElementById('bi-bw-r').value=this.value;dimChange('bi')"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onpointerdown="startHoldStep('bi-bw',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onpointerdown="startHoldStep('bi-bw',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
+      <div class="fgrp"><label>Height (px)</label><div class="numslide"><input type="range" id="bi-bh-r" min="80" max="400" value="150" oninput="document.getElementById('bi-bh').value=this.value;dimChange('bi')"><div class="stepper-wrap"><input type="number" id="bi-bh" min="80" max="400" value="150" oninput="document.getElementById('bi-bh-r').value=this.value;dimChange('bi')"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onpointerdown="startHoldStep('bi-bh',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onpointerdown="startHoldStep('bi-bh',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
+      <div class="fgrp"><label>Border (px)</label><div class="numslide"><input type="range" id="bi-bdw-r" min="1" max="8" value="3" oninput="document.getElementById('bi-bdw').value=this.value;dimChange('bi')"><div class="stepper-wrap"><input type="number" id="bi-bdw" min="1" max="8" value="3" oninput="document.getElementById('bi-bdw-r').value=this.value;dimChange('bi')"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onpointerdown="startHoldStep('bi-bdw',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onpointerdown="startHoldStep('bi-bdw',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
     </div>
   </div>
   </div>
@@ -2231,9 +2236,9 @@ input[type=range]:active::-moz-range-thumb{transform:scale(1.4);box-shadow:0 0 0
   <div class="card g2">
     <div class="ctitle"><span class="cti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="20"/></svg></span>Panel — Board Size</div>
     <div class="fg3">
-      <div class="fgrp"><label>Width (px)</label><div class="numslide"><input type="range" id="bip-bw-r" min="300" max="1000" value="650" oninput="document.getElementById('bip-bw').value=this.value;dimChange('bipanel')"><div class="stepper-wrap"><input type="number" id="bip-bw" min="300" max="1000" value="650" oninput="document.getElementById('bip-bw-r').value=this.value;dimChange('bipanel')"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onmousedown="startHoldStep('bip-bw',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onmousedown="startHoldStep('bip-bw',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
-      <div class="fgrp"><label>Height (px)</label><div class="numslide"><input type="range" id="bip-bh-r" min="100" max="500" value="200" oninput="document.getElementById('bip-bh').value=this.value;dimChange('bipanel')"><div class="stepper-wrap"><input type="number" id="bip-bh" min="100" max="500" value="200" oninput="document.getElementById('bip-bh-r').value=this.value;dimChange('bipanel')"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onmousedown="startHoldStep('bip-bh',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onmousedown="startHoldStep('bip-bh',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
-      <div class="fgrp"><label>Border (px)</label><div class="numslide"><input type="range" id="bip-bdw-r" min="1" max="6" value="2" oninput="document.getElementById('bip-bdw').value=this.value;dimChange('bipanel')"><div class="stepper-wrap"><input type="number" id="bip-bdw" min="1" max="6" value="2" oninput="document.getElementById('bip-bdw-r').value=this.value;dimChange('bipanel')"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onmousedown="startHoldStep('bip-bdw',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onmousedown="startHoldStep('bip-bdw',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
+      <div class="fgrp"><label>Width (px)</label><div class="numslide"><input type="range" id="bip-bw-r" min="300" max="1000" value="650" oninput="document.getElementById('bip-bw').value=this.value;dimChange('bipanel')"><div class="stepper-wrap"><input type="number" id="bip-bw" min="300" max="1000" value="650" oninput="document.getElementById('bip-bw-r').value=this.value;dimChange('bipanel')"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onpointerdown="startHoldStep('bip-bw',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onpointerdown="startHoldStep('bip-bw',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
+      <div class="fgrp"><label>Height (px)</label><div class="numslide"><input type="range" id="bip-bh-r" min="100" max="500" value="200" oninput="document.getElementById('bip-bh').value=this.value;dimChange('bipanel')"><div class="stepper-wrap"><input type="number" id="bip-bh" min="100" max="500" value="200" oninput="document.getElementById('bip-bh-r').value=this.value;dimChange('bipanel')"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onpointerdown="startHoldStep('bip-bh',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onpointerdown="startHoldStep('bip-bh',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
+      <div class="fgrp"><label>Border (px)</label><div class="numslide"><input type="range" id="bip-bdw-r" min="1" max="6" value="2" oninput="document.getElementById('bip-bdw').value=this.value;dimChange('bipanel')"><div class="stepper-wrap"><input type="number" id="bip-bdw" min="1" max="6" value="2" oninput="document.getElementById('bip-bdw-r').value=this.value;dimChange('bipanel')"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onpointerdown="startHoldStep('bip-bdw',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onpointerdown="startHoldStep('bip-bdw',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
     </div>
   </div>
   <div class="card">
@@ -2260,8 +2265,8 @@ input[type=range]:active::-moz-range-thumb{transform:scale(1.4);box-shadow:0 0 0
   <div class="card g2">
     <div class="ctitle"><span class="cti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span>Global Print Qty</div>
     <div class="fg">
-      <div class="fgrp"><label>Destination boards</label><div class="numslide"><input type="range" id="bi-qty-global-r" value="1" min="1" max="50" oninput="document.getElementById('bi-qty-global').value=this.value;applyGlobalQty('bi',parseInt(this.value)||1);applyGlobalQty('dest',parseInt(this.value)||1)"><div class="stepper-wrap"><input type="number" id="bi-qty-global" value="1" min="1" oninput="const rv=Math.min(50,parseInt(this.value)||1);document.getElementById('bi-qty-global-r').value=rv;applyGlobalQty('bi',parseInt(this.value)||1);applyGlobalQty('dest',parseInt(this.value)||1)"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onmousedown="startHoldStep('bi-qty-global',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onmousedown="startHoldStep('bi-qty-global',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
-      <div class="fgrp"><label>Panel boards</label><div class="numslide"><input type="range" id="bipanel-qty-global-r" value="1" min="1" max="50" oninput="document.getElementById('bipanel-qty-global').value=this.value;applyGlobalQty('bipanel',parseInt(this.value)||1);applyGlobalQty('panel',parseInt(this.value)||1)"><div class="stepper-wrap"><input type="number" id="bipanel-qty-global" value="1" min="1" oninput="const rv=Math.min(50,parseInt(this.value)||1);document.getElementById('bipanel-qty-global-r').value=rv;applyGlobalQty('bipanel',parseInt(this.value)||1);applyGlobalQty('panel',parseInt(this.value)||1)"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onmousedown="startHoldStep('bipanel-qty-global',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onmousedown="startHoldStep('bipanel-qty-global',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
+      <div class="fgrp"><label>Destination boards</label><div class="numslide"><input type="range" id="bi-qty-global-r" value="1" min="1" max="50" oninput="document.getElementById('bi-qty-global').value=this.value;applyGlobalQty('bi',parseInt(this.value)||1);applyGlobalQty('dest',parseInt(this.value)||1)"><div class="stepper-wrap"><input type="number" id="bi-qty-global" value="1" min="1" oninput="const rv=Math.min(50,parseInt(this.value)||1);document.getElementById('bi-qty-global-r').value=rv;applyGlobalQty('bi',parseInt(this.value)||1);applyGlobalQty('dest',parseInt(this.value)||1)"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onpointerdown="startHoldStep('bi-qty-global',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onpointerdown="startHoldStep('bi-qty-global',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
+      <div class="fgrp"><label>Panel boards</label><div class="numslide"><input type="range" id="bipanel-qty-global-r" value="1" min="1" max="50" oninput="document.getElementById('bipanel-qty-global').value=this.value;applyGlobalQty('bipanel',parseInt(this.value)||1);applyGlobalQty('panel',parseInt(this.value)||1)"><div class="stepper-wrap"><input type="number" id="bipanel-qty-global" value="1" min="1" oninput="const rv=Math.min(50,parseInt(this.value)||1);document.getElementById('bipanel-qty-global-r').value=rv;applyGlobalQty('bipanel',parseInt(this.value)||1);applyGlobalQty('panel',parseInt(this.value)||1)"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onpointerdown="startHoldStep('bipanel-qty-global',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onpointerdown="startHoldStep('bipanel-qty-global',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
     </div>
   </div>
   <div class="card g2" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
@@ -2378,16 +2383,16 @@ input[type=range]:active::-moz-range-thumb{transform:scale(1.4);box-shadow:0 0 0
   </div>
   <div class="card">
     <div class="ctitle"><span class="cti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span>Global Print Qty</div>
-    <div class="fgrp"><label>Apply to all 4 boards</label><div class="numslide"><input type="range" id="p-qty-global-r" value="1" min="1" max="50" oninput="document.getElementById('p-qty-global').value=this.value;applyGlobalQty('panel',parseInt(this.value)||1)"><div class="stepper-wrap"><input type="number" id="p-qty-global" value="1" min="1" oninput="const rv=Math.min(50,parseInt(this.value)||1);document.getElementById('p-qty-global-r').value=rv;applyGlobalQty('panel',parseInt(this.value)||1)"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onmousedown="startHoldStep('p-qty-global',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onmousedown="startHoldStep('p-qty-global',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
+    <div class="fgrp"><label>Apply to all 4 boards</label><div class="numslide"><input type="range" id="p-qty-global-r" value="1" min="1" max="50" oninput="document.getElementById('p-qty-global').value=this.value;applyGlobalQty('panel',parseInt(this.value)||1)"><div class="stepper-wrap"><input type="number" id="p-qty-global" value="1" min="1" oninput="const rv=Math.min(50,parseInt(this.value)||1);document.getElementById('p-qty-global-r').value=rv;applyGlobalQty('panel',parseInt(this.value)||1)"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onpointerdown="startHoldStep('p-qty-global',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onpointerdown="startHoldStep('p-qty-global',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
   </div>
   </div>
   <div class="crow">
   <div class="card">
     <div class="ctitle"><span class="cti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span>Board Size</div>
     <div class="fg3">
-      <div class="fgrp"><label>Width (px)</label><div class="numslide"><input type="range" id="p-bw-r" min="300" max="1000" value="650" oninput="document.getElementById('p-bw').value=this.value;dimChange('panel')"><div class="stepper-wrap"><input type="number" id="p-bw" min="300" max="1000" value="650" oninput="document.getElementById('p-bw-r').value=this.value;dimChange('panel')"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onmousedown="startHoldStep('p-bw',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onmousedown="startHoldStep('p-bw',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
-      <div class="fgrp"><label>Height (px)</label><div class="numslide"><input type="range" id="p-bh-r" min="100" max="500" value="200" oninput="document.getElementById('p-bh').value=this.value;dimChange('panel')"><div class="stepper-wrap"><input type="number" id="p-bh" min="100" max="500" value="200" oninput="document.getElementById('p-bh-r').value=this.value;dimChange('panel')"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onmousedown="startHoldStep('p-bh',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onmousedown="startHoldStep('p-bh',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
-      <div class="fgrp"><label>Border (px)</label><div class="numslide"><input type="range" id="p-bdw-r" min="1" max="6" value="2" oninput="document.getElementById('p-bdw').value=this.value;dimChange('panel')"><div class="stepper-wrap"><input type="number" id="p-bdw" min="1" max="6" value="2" oninput="document.getElementById('p-bdw-r').value=this.value;dimChange('panel')"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onmousedown="startHoldStep('p-bdw',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onmousedown="startHoldStep('p-bdw',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
+      <div class="fgrp"><label>Width (px)</label><div class="numslide"><input type="range" id="p-bw-r" min="300" max="1000" value="650" oninput="document.getElementById('p-bw').value=this.value;dimChange('panel')"><div class="stepper-wrap"><input type="number" id="p-bw" min="300" max="1000" value="650" oninput="document.getElementById('p-bw-r').value=this.value;dimChange('panel')"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onpointerdown="startHoldStep('p-bw',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onpointerdown="startHoldStep('p-bw',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
+      <div class="fgrp"><label>Height (px)</label><div class="numslide"><input type="range" id="p-bh-r" min="100" max="500" value="200" oninput="document.getElementById('p-bh').value=this.value;dimChange('panel')"><div class="stepper-wrap"><input type="number" id="p-bh" min="100" max="500" value="200" oninput="document.getElementById('p-bh-r').value=this.value;dimChange('panel')"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onpointerdown="startHoldStep('p-bh',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onpointerdown="startHoldStep('p-bh',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
+      <div class="fgrp"><label>Border (px)</label><div class="numslide"><input type="range" id="p-bdw-r" min="1" max="6" value="2" oninput="document.getElementById('p-bdw').value=this.value;dimChange('panel')"><div class="stepper-wrap"><input type="number" id="p-bdw" min="1" max="6" value="2" oninput="document.getElementById('p-bdw-r').value=this.value;dimChange('panel')"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onpointerdown="startHoldStep('p-bdw',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onpointerdown="startHoldStep('p-bdw',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
     </div>
   </div>
   </div>
@@ -2416,7 +2421,7 @@ input[type=range]:active::-moz-range-thumb{transform:scale(1.4);box-shadow:0 0 0
       <button class="tog-btn on" id="ct-frac" onclick="setCS('frac')">S̲/1 Fraction</button>
       <button class="tog-btn" id="ct-norm" onclick="setCS('norm')">S-1 Normal</button>
     </div>
-    <div class="fgrp"><label>Global Quantity (all types)</label><div class="numslide"><input type="range" id="c-qty-global-r" value="1" min="1" max="50" oninput="document.getElementById('c-qty-global').value=this.value;applyGlobalQty('coach',parseInt(this.value)||1)"><div class="stepper-wrap"><input type="number" id="c-qty-global" value="1" min="1" oninput="const rv=Math.min(50,parseInt(this.value)||1);document.getElementById('c-qty-global-r').value=rv;applyGlobalQty('coach',parseInt(this.value)||1)"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onmousedown="startHoldStep('c-qty-global',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onmousedown="startHoldStep('c-qty-global',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
+    <div class="fgrp"><label>Global Quantity (all types)</label><div class="numslide"><input type="range" id="c-qty-global-r" value="1" min="1" max="50" oninput="document.getElementById('c-qty-global').value=this.value;applyGlobalQty('coach',parseInt(this.value)||1)"><div class="stepper-wrap"><input type="number" id="c-qty-global" value="1" min="1" oninput="const rv=Math.min(50,parseInt(this.value)||1);document.getElementById('c-qty-global-r').value=rv;applyGlobalQty('coach',parseInt(this.value)||1)"><div class="stepper-btn-group"><button type="button" class="stepper-btn step-up" onpointerdown="startHoldStep('c-qty-global',1,event)" tabindex="-1" title="Increase"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button><button type="button" class="stepper-btn step-dn" onpointerdown="startHoldStep('c-qty-global',-1,event)" tabindex="-1" title="Decrease"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div></div></div>
   </div>
   <div class="card g2">
     <div class="ctitle"><span class="cti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="13" rx="3"/><line x1="4" y1="10" x2="20" y2="10"/><circle cx="8.5" cy="17.5" r="1.5"/><circle cx="15.5" cy="17.5" r="1.5"/><line x1="7" y1="21" x2="6" y2="19"/><line x1="17" y1="21" x2="18" y2="19"/></svg></span>Coach Types</div>
@@ -2489,6 +2494,8 @@ input[type=range]:active::-moz-range-thumb{transform:scale(1.4);box-shadow:0 0 0
 </div>
 
 </main>
+<nav class="mobile dock" aria-label="Workspace">
+<button data-do="form">Form</button><button data-do="preview">Preview</button><button data-do="edit">Edit</button><button data-do="save">Save</button><button data-do="export">Export</button></nav>
 </div>
 </div>
 
@@ -2698,6 +2705,7 @@ function showSec(n,btn){
   const t=document.getElementById('sec-title');if(t)t.textContent=SEC_TITLES[n]||'';
   const st=document.getElementById('sec-sub');if(st)st.textContent=SEC_SUBTITLES[n]||'';
   closeInspector();
+  if(n==='panel')renderPanelSection();
   if(n==='dest') {
     setDestBoardMode(destMode);
     tbRenderCard();
@@ -2753,6 +2761,7 @@ function loadGFont(name){
   loadedFonts[name]=1;
   const l=document.createElement('link');l.rel='stylesheet';
   l.href='https://fonts.googleapis.com/css2?family='+name.replace(/ /g,'+')+':wght@400;500;700;800;900&display=swap';
+  l.onerror=()=>{delete loadedFonts[name];showToast('Font unavailable: '+name+' • Using fallback')};
   document.head.appendChild(l);
 }
 function fontStack(name,hindi){
@@ -2821,6 +2830,7 @@ function selectCustomFont(which, val){
 }
 
 function autoFlipPopup(popupEl){
+  if(matchMedia('(max-width:900px), (max-width:1100px) and (pointer:coarse)').matches)return;
   if(!popupEl) return;
   popupEl.style.top=''; popupEl.style.bottom=''; popupEl.style.left=''; popupEl.style.right='';
   requestAnimationFrame(function(){
@@ -3169,7 +3179,7 @@ function _saveAllImpl(){
     localStorage.setItem('rbg_v3', JSON.stringify({
       dDim, pDim, biDim, biPDim,
       dGlobalQty, pGlobalQty, cGlobalQty, biGlobalQty, biPGlobalQty,
-      biExportPanel, fontHi, fontEn,
+      biExportPanel, fontHi, fontEn, destMode, includeCoachInExport, coachSliders:getCoachData().sliders, demandDate:currentDemandDate,
       dBoards, dUnres, pBoards, biBoards, biUnres, biPanelBoards,
       dLocs, biLocs,
       unresHi: tv('u-hi'), unresEn: tv('u-en'),
@@ -3181,7 +3191,8 @@ function _saveAllImpl(){
       awStickers, awLayout, awSeq, awGlobalQty, awIncluded: includeAwInExport,
       trainBatch, trainBatchSeq, currentOrderType
     }));
-  }catch(e){}
+    window.Projects?.saved()
+  }catch(e){window.Projects?.failed()}
 }
 function loadSaved(){try{return JSON.parse(localStorage.getItem('rbg_v3'));}catch(e){return null;}}
 
@@ -3199,16 +3210,41 @@ function _debounced(key,fn,delay){
   clearTimeout(_perfTimers[key]);
   _perfTimers[key]=setTimeout(fn,delay);
 }
-function saveAll(){ _debounced('saveAll',_saveAllImpl,300); }
-function flushSaveAll(){ clearTimeout(_perfTimers.saveAll); _saveAllImpl(); }
+function saveAll(){ window.Projects?.pending(); _debounced('saveAll',_saveAllImpl,300); }
+function flushSaveAll(){clearTimeout(_perfTimers.qcsave);qcPersist(); clearTimeout(_perfTimers.saveAll); _saveAllImpl(); }
 window.addEventListener('beforeunload',flushSaveAll);
 window.addEventListener('pagehide',flushSaveAll);
 
-function renderDestSection(){ _debounced('renderDest',_renderDestSectionImpl,40); }
-function renderBiSection(){ _debounced('renderBi',_renderBiSectionImpl,40); }
-function renderBiPanelSection(){ _debounced('renderBiPanel',_renderBiPanelSectionImpl,40); }
-function renderPanelSection(){ _debounced('renderPanel',_renderPanelSectionImpl,40); }
-function rCoach(){ _debounced('rCoach',_rCoachImpl,40); }
+// Only bind listeners for cards that changed. A replaced project must
+// refresh bindings even if its rendered text happens to match.
+const renderedBoards=new WeakMap()
+function paintGallery(id,markup){
+  const gallery=document.getElementById(id)
+  const template=document.createElement('template')
+  template.innerHTML=markup
+  const next=[...template.content.children]
+  for(const [i,fresh] of next.entries()){
+    const old=gallery.children[i], group=fresh.dataset.grp, index=Number(fresh.dataset.idx)
+    const model=getBoard(group,index), signature=fresh.outerHTML
+    const cached=renderedBoards.get(old)
+    if(cached?.model===model&&cached?.signature===signature&&cached?.state===JSON.stringify(model))continue
+    if(old)old.replaceWith(fresh);else gallery.append(fresh)
+    renderedBoards.set(fresh,{model,signature,state:JSON.stringify(model)})
+    attachDrag(fresh.querySelector('.board-stage'),group,index,model)
+  }
+  while(gallery.children.length>next.length)gallery.lastElementChild.remove()
+  scheduleFit()
+}
+let fitFrame
+function scheduleFit(){
+  cancelAnimationFrame(fitFrame)
+  fitFrame=requestAnimationFrame(fitGalleries)
+}
+function renderDestSection(){ _debounced('renderDest',()=>{if(!window.BoardEditor?.active()&&document.getElementById('pv-dest').offsetParent)_renderDestSectionImpl()},40); }
+function renderBiSection(){ _debounced('renderBi',()=>{if(!window.BoardEditor?.active()&&document.getElementById('pv-bi').offsetParent)_renderBiSectionImpl()},40); }
+function renderBiPanelSection(){ _debounced('renderBiPanel',()=>{if(!window.BoardEditor?.active()&&document.getElementById('pv-bipanel').offsetParent)_renderBiPanelSectionImpl()},40); }
+function renderPanelSection(){ _debounced('renderPanel',()=>{if(!window.BoardEditor?.active()&&document.getElementById('pv-panel').offsetParent)_renderPanelSectionImpl()},40); }
+function rCoach(){ _debounced('rCoach',()=>{if(!window.BoardEditor?.active()&&document.getElementById('pv-coach').offsetParent)_rCoachImpl()},40); }
 /* Immediate (non-debounced) variants — used right before an export/preview
    snapshot is read, so what gets captured is always fully up to date. */
 function flushAllRenders(){
@@ -3219,13 +3255,14 @@ function flushAllRenders(){
 // ===================== RENDER FIELD ===========================
 function anchorTF(anchor){if(anchor==='left')return 'translateY(-50%)';if(anchor==='right')return 'translate(-100%,-50%)';return 'translate(-50%,-50%)'}
 function renderField(id,it,content,editable,anchor){
-  const tf=anchorTF(anchor);
+  const tf=anchorTF(['left','center','right'].includes(it.alignment)?it.alignment:anchor);
+  const ink=/^#[0-9a-f]{6}$/i.test(it.ink)?it.ink:'#1a237e';
   if(id.endsWith('_img')){
     return `<img class="lf${editable?' draggable':''}" data-id="${id}" src="${ARROW_IMG}" style="position:absolute;left:${it.x}%;top:${it.y}%;width:${it.w}px;transform:${tf};pointer-events:${editable?'auto':'none'}">`
   }
   const fontSize=getFS(it,content);
   const fontFam=ff(content,(id==='up_label'||id==='dn_label'));
-  return `<div class="lf${editable?' draggable':''}" data-id="${id}" style="position:absolute;left:${it.x}%;top:${it.y}%;font-size:${fontSize}px;font-family:${fontFam};transform:${tf};pointer-events:${editable?'auto':'none'}">${content||((id==='up_label'||id==='dn_label')?'':'—')}</div>`
+  return `<div class="lf${editable?' draggable':''}" data-id="${id}" data-default-anchor="${anchor}" style="position:absolute;left:${it.x}%;top:${it.y}%;font-size:${fontSize}px;color:${ink};font-family:${fontFam};transform:${tf};pointer-events:${editable?'auto':'none'}">${content||((id==='up_label'||id==='dn_label')?'':'—')}</div>`
 }
 function dAnchor(id,n){if(id==='station0')return 'left';if(id==='station'+(n-1))return 'right';return 'center'}
 function pAnchor(id,n){
@@ -3321,10 +3358,10 @@ function cfePropInput(grp,idx,id,prop,val,mn,mx,step,spanStyle){
     <div class="stepper-wrap stepper-cfe">
       <input type="number" id="${vid}" value="${dp}" min="${mn}" max="${mx}" step="${step}" oninput="${numOninput}">
       <div class="stepper-btn-group">
-        <button type="button" class="stepper-btn step-up" onmousedown="startHoldStep('${vid}',1,event)" tabindex="-1" title="Increase">
+        <button type="button" class="stepper-btn step-up" onpointerdown="startHoldStep('${vid}',1,event)" tabindex="-1" title="Increase">
           <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
         </button>
-        <button type="button" class="stepper-btn step-dn" onmousedown="startHoldStep('${vid}',-1,event)" tabindex="-1" title="Decrease">
+        <button type="button" class="stepper-btn step-dn" onpointerdown="startHoldStep('${vid}',-1,event)" tabindex="-1" title="Decrease">
           <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
       </div>
@@ -3353,6 +3390,16 @@ function selectField(grp,idx,id,stage){
   if(el)el.classList.add('selected');
   selectedField={grp,idx,id,stage};
   renderInspector();
+}
+function fieldStyle(prop,val){
+  if(!selectedField)return
+  const {grp,idx,id,stage}=selectedField
+  const it=getBoard(grp,idx).items[id]
+  it[prop]=val
+  const el=stage.querySelector('[data-id="'+id+'"]')
+  if(prop==='ink')el.style.color=val
+  else el.style.transform=anchorTF(val==='auto'?el.dataset.defaultAnchor:val)
+  saveAll()
 }
 function closeInspector(){
   document.querySelectorAll('.lf.selected').forEach(el=>el.classList.remove('selected'));
@@ -3386,6 +3433,11 @@ function renderInspector(){
     } else if(it.fs!==undefined){
       h+=inspRow('Font Size',cfePropInput(grp,idx,id,'fs',it.fs,6,90,1));
     }
+  }
+  if(!id.endsWith('_img')){
+    const ink=/^#[0-9a-f]{6}$/i.test(it.ink)?it.ink:'#1a237e';
+    h+=inspRow('Text colour','<input type="color" value="'+ink+'" onchange="fieldStyle(\'ink\',this.value)">');
+    h+=inspRow('Text anchor','<select onchange="fieldStyle(\'alignment\',this.value)">'+['auto','left','center','right'].map(v=>'<option '+((it.alignment||'auto')===v?'selected':'')+'>'+v+'</option>').join('')+'</select>');
   }
   const groups=getLG(grp);
   if(groups){
@@ -3470,10 +3522,10 @@ function qtyBelowHTML(grp,idx,board){
     <div class="stepper-wrap stepper-qty">
       <input type="number" id="${qid}" value="${board.qty}" min="1" oninput="const rv=Math.min(50,parseInt(this.value)||1);const re=document.getElementById('${qid}_r');if(re)re.value=rv;setBoardQty('${grp}',${idx},parseInt(this.value)||1,true)">
       <div class="stepper-btn-group">
-        <button type="button" class="stepper-btn step-up" onmousedown="startHoldStep('${qid}',1,event)" tabindex="-1" title="Increase">
+        <button type="button" class="stepper-btn step-up" onpointerdown="startHoldStep('${qid}',1,event)" tabindex="-1" title="Increase">
           <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
         </button>
-        <button type="button" class="stepper-btn step-dn" onmousedown="startHoldStep('${qid}',-1,event)" tabindex="-1" title="Decrease">
+        <button type="button" class="stepper-btn step-dn" onpointerdown="startHoldStep('${qid}',-1,event)" tabindex="-1" title="Decrease">
           <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
       </div>
@@ -3514,16 +3566,17 @@ function boardUnit(grp,idx,title,board,stageHTML,editable,fieldDefs){
     </label>
   </div>`;
   h+=`<div class="bu-stage"><div class="stage-fit">${stageHTML}</div>${qtyBelowHTML(grp,idx,board)}</div>`;
-  h+='</div>';
+  h+='<button class="mobile edit-board" type="button">Open board editor</button></div>';
   return h;
 }
 
 // ===================== HYBRID TRANSLITERATION ENGINE ============
 let autoHindiEnabled = true;
-const translitCache = {};
+const translitCache = Object.create(null), pendingTranslations=new Map();
 const translitTimers = {};
 
 const RAILWAY_STATION_DICT = {
+  'NDLS':'नई दिल्ली',
   'NEW DELHI': 'नई दिल्ली', 'NDLS': 'नई दिल्ली', 'DELHI': 'दिल्ली', 'DLI': 'दिल्ली',
   'OLD DELHI': 'पुरानी दिल्ली', 'ANAND VIHAR': 'आनन्द विहार', 'ANVT': 'आनन्द विहार',
   'ANAND VIHAR TERMINAL': 'आनन्द विहार टर्मिनल', 'HAZRAT NIZAMUDDIN': 'हज़रत निज़ामुद्दीन', 'NZM': 'हज़रत निज़ामुद्दीन',
@@ -3632,13 +3685,17 @@ async function hybridConvert(text) {
   }
 
   // 4. Fallback to Google API
-  const result = await fetchGoogleTranslate(trimmed);
-  translitCache[upper] = result;
+  if(!pendingTranslations.has(upper)){
+    pendingTranslations.set(upper,fetchGoogleTranslate(trimmed).finally(()=>pendingTranslations.delete(upper)));
+  }
+  const result = await pendingTranslations.get(upper);
+  if(result!==trimmed)translitCache[upper] = result;
   return result;
 }
 
 function toggleAutoHindi() {
   autoHindiEnabled = !autoHindiEnabled;
+  try{localStorage.setItem('panelAutoHindi',String(autoHindiEnabled))}catch{}
   const btn = document.getElementById('auto-hi-toggle');
   const txt = document.getElementById('auto-hi-text');
   if (btn) {
@@ -3671,6 +3728,13 @@ function handleHiInput(tab, idx, val) {
   renderBiPanelSection();
 }
 
+function refreshTranslated(tab,idx){
+  if(tab==='bi' && biLocs[idx] && dLocs[idx]){
+    dLocs[idx].hi=biLocs[idx].hi;dLocs[idx].manHi=biLocs[idx].manHi
+  }
+  if(tab==='dest'||destMode==='normal')renderDestSection();else renderBiSection()
+  renderBiPanelSection();saveAll()
+}
 function handleEnInput(tab, idx, val) {
   const locs = (tab === 'dest') ? dLocs : biLocs;
   if (!locs[idx]) return;
@@ -3695,8 +3759,7 @@ function handleEnInput(tab, idx, val) {
     const hiInput = document.getElementById(`${tab}-hi-${idx}`);
     if (hiInput) hiInput.value = directHi;
     updatePill(tab, idx, false);
-    if (tab === 'dest') renderDestSection();
-    else renderBiSection();
+    refreshTranslated(tab,idx);
     return;
   }
 
@@ -3705,14 +3768,13 @@ function handleEnInput(tab, idx, val) {
     if (locs[idx].manHi && locs[idx].hi && locs[idx].hi.trim()) return;
 
     const hiVal = await hybridConvert(val);
-    if (locs[idx] && locs[idx].en === val && (!locs[idx].manHi || !locs[idx].hi)) {
+    if (autoHindiEnabled && locs[idx] && locs[idx].en === val && (!locs[idx].manHi || !locs[idx].hi)) {
       locs[idx].hi = hiVal;
       locs[idx].manHi = false;
       const hiInput = document.getElementById(`${tab}-hi-${idx}`);
       if (hiInput) hiInput.value = hiVal;
       updatePill(tab, idx, false);
-      if (tab === 'dest') renderDestSection();
-      else renderBiSection();
+      refreshTranslated(tab,idx);
     }
   }, 350);
 }
@@ -3722,12 +3784,13 @@ async function forceTranslate(tab, idx) {
   if (!locs[idx] || !locs[idx].en) return;
   locs[idx].manHi = false;
   updatePill(tab, idx, false);
-  const hiVal = await hybridConvert(locs[idx].en);
+  const original=locs[idx].en, entry=locs[idx];
+  const hiVal = await hybridConvert(original);
+  if(locs[idx]!==entry||entry.en!==original||entry.manHi)return;
   locs[idx].hi = hiVal;
   const hiInput = document.getElementById(`${tab}-hi-${idx}`);
   if (hiInput) hiInput.value = hiVal;
-  if (tab === 'dest') renderDestSection();
-  else renderBiSection();
+  refreshTranslated(tab,idx);
   showToast('Hindi synced: ' + hiVal);
 }
 
@@ -3783,7 +3846,7 @@ function handlePanelEnInput(key, val) {
     if (panelManHi[key] && hiInput && hiInput.value.trim()) return;
 
     const hiVal = await hybridConvert(val);
-    if (enInput.value === val) {
+    if (enInput.value === val && autoHindiEnabled && !panelManHi[key]) {
       panelManHi[key] = false;
       if (hiInput) hiInput.value = hiVal;
       updatePanelPill(key, false);
@@ -3799,7 +3862,9 @@ async function forceTranslatePanel(key) {
   if (!enInput || !enInput.value) return;
   panelManHi[key] = false;
   updatePanelPill(key, false);
-  const hiVal = await hybridConvert(enInput.value);
+  const original=enInput.value;
+  const hiVal = await hybridConvert(original);
+  if(enInput.value!==original||panelManHi[key])return;
   if (hiInput) hiInput.value = hiVal;
   if (key === 'bi-p-sub') renderBiPanelSection();
   else renderPanelSection();
@@ -3854,7 +3919,7 @@ function handleUnresEnInput(tab, val) {
     if (unresManHi[tab] && hiInput && hiInput.value.trim()) return;
 
     const hiVal = await hybridConvert(val);
-    if (enInput.value === val) {
+    if (enInput.value === val && autoHindiEnabled && !unresManHi[tab]) {
       unresManHi[tab] = false;
       if (hiInput) hiInput.value = hiVal;
       updateUnresPill(tab, false);
@@ -3872,7 +3937,9 @@ async function forceTranslateUnres(tab) {
   if (!enInput || !enInput.value) return;
   unresManHi[tab] = false;
   updateUnresPill(tab, false);
-  const hiVal = await hybridConvert(enInput.value);
+  const original=enInput.value;
+  const hiVal = await hybridConvert(original);
+  if(enInput.value!==original||unresManHi[tab])return;
   if (hiInput) hiInput.value = hiVal;
   if (tab === 'dest') renderDestSection();
   else renderBiSection();
@@ -4019,15 +4086,7 @@ function _renderDestSectionImpl(){
   const uOv={unres_hi:tv('u-hi')||'अनारक्षित',unres_en:tv('u-en')||'UNRESERVED'};
   const uHtml=renderDBoard(dUnres,uOv,true,showGridDest,n);
   h+=boardUnit('unres',0,'Unreserved Board',dUnres,uHtml,destEditOn,unresFieldDefs());
-  document.getElementById('pv-dest').innerHTML=h;
-  // attach drag to all stages
-  document.querySelectorAll('#pv-dest .board-stage').forEach(stage=>{
-    const bu=stage.closest('.board-card');
-    const grp=bu.dataset.grp,idx=parseInt(bu.dataset.idx);
-    const board=getBoard(grp,idx);
-    attachDrag(stage,grp,idx,board);
-  });
-  fitGalleries();
+  paintGallery('pv-dest',h);
 }
 function toggleDestEdit(){renderDestSection()}
 
@@ -4105,13 +4164,7 @@ function _renderBiSectionImpl(){
   const uOv={unres_hi:tv('bi-u-hi')||'अनारक्षित',unres_en:tv('bi-u-en')||'UNRESERVED'};
   const uHtml=renderBiBoard(biUnres,uOv,true,showGridBi,n);
   h+=boardUnit('biunres',0,'Unreserved Board',biUnres,uHtml,biEditOn,unresFieldDefs());
-  document.getElementById('pv-bi').innerHTML=h;
-  document.querySelectorAll('#pv-bi .board-stage').forEach(stage=>{
-    const bu=stage.closest('.board-card');
-    const grp=bu.dataset.grp,idx=parseInt(bu.dataset.idx);
-    attachDrag(stage,grp,idx,getBoard(grp,idx));
-  });
-  fitGalleries();
+  paintGallery('pv-bi',h);
   renderBiPanelSection();
 }
 function setBiExportPanel(v){
@@ -4134,12 +4187,7 @@ function renderBiNormalBoards(){
     const sHtml=renderPBoard(pBoards[i],set,true,showGridBiPanel,n);
     h+=boardUnit('panelbi',i,P_LABELS[i],pBoards[i],sHtml,panelEditOn,pdefs);
   });
-  document.getElementById('pv-bipanel').innerHTML=h;
-  document.querySelectorAll('#pv-bipanel .board-stage').forEach(stage=>{
-    const idx=parseInt(stage.closest('.board-card').dataset.idx);
-    attachDrag(stage,'panelbi',idx,pBoards[idx]);
-  });
-  fitGalleries();
+  paintGallery('pv-bipanel',h);
 }
 function _renderBiPanelSectionImpl(){
   closeInspector();
@@ -4164,13 +4212,7 @@ function _renderBiPanelSectionImpl(){
     const sHtml=renderBiPanelBoard(biPanelBoards[i],set,true,showGridBiPanel,n);
     h+=boardUnit('bipanel',i,BIP_LABELS[i],biPanelBoards[i],sHtml,biPanelEditOn,fdefs);
   });
-  document.getElementById('pv-bipanel').innerHTML=h;
-  document.querySelectorAll('#pv-bipanel .board-stage').forEach(stage=>{
-    const bu=stage.closest('.board-card');
-    const idx=parseInt(bu.dataset.idx);
-    attachDrag(stage,'bipanel',idx,biPanelBoards[idx]);
-  });
-  fitGalleries();
+  paintGallery('pv-bipanel',h);
 }
 function toggleBiEdit(){renderBiSection()}
 function toggleBiPanelEdit(){renderBiPanelSection()}
@@ -4274,12 +4316,7 @@ function _renderPanelSectionImpl(){
     const sHtml=renderPBoard(pBoards[i],set,true,showGridPanel,n);
     h+=boardUnit('panel',i,P_LABELS[i],pBoards[i],sHtml,panelEditOn,fdefs);
   });
-  document.getElementById('pv-panel').innerHTML=h;
-  document.querySelectorAll('#pv-panel .board-stage').forEach(stage=>{
-    const bu=stage.closest('.board-card');
-    attachDrag(stage,'panel',parseInt(bu.dataset.idx),pBoards[parseInt(bu.dataset.idx)]);
-  });
-  fitGalleries();
+  paintGallery('pv-panel',h);
 }
 function togglePanelEdit(){renderPanelSection()}
 function toggleGrid(w){
@@ -4348,6 +4385,8 @@ function stepNumberInput(target, delta) {
 
 function startHoldStep(target, delta, e) {
   if (e && e.button !== undefined && e.button !== 0) return;
+  if(e&&e.isPrimary===false)return;
+  if(e?.pointerId!==undefined)e.currentTarget.setPointerCapture(e.pointerId);
   stepNumberInput(target, delta);
   stopHoldStep();
   holdStepTimer = setTimeout(() => {
@@ -4355,17 +4394,20 @@ function startHoldStep(target, delta, e) {
       stepNumberInput(target, delta);
     }, 60);
   }, 280);
-  window.addEventListener('mouseup', stopHoldStep, { once: true });
+  window.addEventListener('pointerup', stopHoldStep, { once: true });
   window.addEventListener('mouseleave', stopHoldStep, { once: true });
   window.addEventListener('touchend', stopHoldStep, { once: true });
 }
 
+window.addEventListener('pointercancel', stopHoldStep);
+window.addEventListener('blur',stopHoldStep);
 function stopHoldStep() {
   if (holdStepTimer) { clearTimeout(holdStepTimer); holdStepTimer = null; }
   if (holdStepInterval) { clearInterval(holdStepInterval); holdStepInterval = null; }
 }
 
 function fitGalleries(){
+  if(window.BoardEditor?.active())return;
   document.querySelectorAll('.board-gallery').forEach(g=>{
     if(!g.clientWidth || g.offsetParent === null) return;
     const cards = g.querySelectorAll('.board-card');
@@ -4409,6 +4451,8 @@ function attachDrag(stage,grp,idx,board){
   stage.addEventListener('click',function(e){if(e.target===stage)closeInspector();});
   stage.querySelectorAll('.draggable').forEach(el=>{
     el.addEventListener('pointerdown',function(e){
+      if(e.button!==0||!e.isPrimary||matchMedia('(max-width:900px), (max-width:1100px) and (pointer:coarse)').matches)return;
+      el.setPointerCapture(e.pointerId);
       e.preventDefault();e.stopPropagation();
       const id=el.dataset.id;
       selectField(grp,idx,id,stage);
@@ -4419,6 +4463,7 @@ function attachDrag(stage,grp,idx,board){
       const gname=groups?findLG(groups,id):null;
       const locked=gname&&board.lock[gname]!==false;
       function mv(ev){
+        if(ev.pointerId!==e.pointerId||Math.hypot(ev.clientX-sx,ev.clientY-sy)<3)return;
         let nx=clamp(sxp+(ev.clientX-sx)/rect.width*100);
         let ny=clamp(syp+(ev.clientY-sy)/rect.height*100);
         if((grp==='dest'&&showGridDest)||(grp==='panel'&&showGridPanel)||(grp==='bi'&&showGridBi)||(grp==='bipanel'&&showGridBiPanel)){nx=Math.round(nx/GRID_STEP)*GRID_STEP;ny=Math.round(ny/GRID_STEP)*GRID_STEP;}
@@ -4430,7 +4475,8 @@ function attachDrag(stage,grp,idx,board){
         syncCFE(grp,idx,id,'x',nx);syncCFE(grp,idx,id,'y',ny);
         if(locked)groups[gname].forEach(mid=>{if(mid!==id)syncCFE(grp,idx,mid,'y',ny);});
       }
-      function up(){document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);saveAll();}
+      function up(ev){if(ev.pointerId!==e.pointerId)return;document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);saveAll();}
+      document.addEventListener('pointercancel',up);
       document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);
     });
   });
@@ -4448,7 +4494,7 @@ function lpSet(grp,idx,id,prop,val){
   board.items[id][prop]=val;
   // update DOM
   const pvId=grp==='panel'?'pv-panel':(grp==='bi'||grp==='biunres')?'pv-bi':(grp==='bipanel'||grp==='panelbi')?'pv-bipanel':'pv-dest';
-  const stage=document.querySelector(`#${pvId} [data-grp="${grp}"][data-idx="${idx}"] .board-stage`);
+  const stage=window.BoardEditor?.stageFor(grp,idx)||document.querySelector(`#${pvId} [data-grp="${grp}"][data-idx="${idx}"] .board-stage`);
   if(stage){
     const el=stage.querySelector(`[data-id="${id}"]`);
     if(el){
@@ -4492,6 +4538,7 @@ function toggleLock(grp,idx,gname){
   const board=getBoard(grp,idx);
   board.lock[gname]=board.lock[gname]===false?true:false;
   saveAll();
+  if(window.BoardEditor?.stageFor(grp,idx)){renderInspector();return}
   if(grp==='panel')renderPanelSection();else if(grp==='bi'||grp==='biunres')renderBiSection();else if(grp==='bipanel'||grp==='panelbi')renderBiPanelSection();else renderDestSection();
 }
 
@@ -4763,7 +4810,10 @@ function getFullProjectData(){
     bilingual: getBiData(),
     coach: getCoachData(),
     awareness: getAwData(),
-    converter: getQcData()
+    converter: getQcData(),
+    trainBatch: JSON.parse(JSON.stringify(trainBatch)), trainBatchSeq, currentOrderType,
+    destMode, includeCoachInExport,
+    demand: {firm:currentFirmIdx, depot:currentDepotIdx, date:currentDemandDate, included:includeDemandInExport}
   };
 }
 
@@ -4814,7 +4864,7 @@ function downloadJSON(obj, filename){
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = filename;
-  a.click();
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
 
 // ===================== EXPORT HANDLERS ========================
@@ -4846,6 +4896,7 @@ function exportFullProject(){
   const data = getFullProjectData();
   const filename = getExportFilename('json');
   downloadJSON(data, filename);
+  try{localStorage.setItem('panelLastBackup',Date.now())}catch{}
   showToast('✓ Complete Project exported (' + filename + ')');
 }
 
@@ -4861,6 +4912,21 @@ function applyImportedData(d){
     if(d.coach) { applyCoachImport(d.coach); count++; }
     if(d.awareness) { applyAwImport(d.awareness); count++; }
     if(d.converter) { applyQcImport(d.converter); count++; }
+    if(Array.isArray(d.trainBatch)){
+      trainBatch = JSON.parse(JSON.stringify(d.trainBatch));
+      trainBatchSeq = Math.max(Number(d.trainBatchSeq)||1, ...trainBatch.map(t=>Number(t.id.slice(2))+1));
+      currentOrderType = d.currentOrderType==='warranty'?'warranty':'new';
+      tbRenderCard();
+    }
+    if(d.destMode) setDestBoardMode(d.destMode);
+    if(d.includeCoachInExport!==undefined) toggleCoachExport(!!d.includeCoachInExport);
+    if(d.demand){
+      const m=d.demand;
+      if(demandConfig.firms[m.firm])onFirmSelected(m.firm);
+      if(demandConfig.depots[m.depot])onDepotSelected(m.depot);
+      if(m.date){currentDemandDate=m.date;document.getElementById('demand-date').value=m.date;updateCalLabel('demand-date')}
+      toggleDemandExport(!!m.included);renderDemandDropdowns();
+    }
     return 'Full Project';
   }
   // 2. Destination check
@@ -5040,7 +5106,7 @@ function importLayout(ev, context){
   r.onload = function(e){
     try{
       const d = JSON.parse(e.target.result);
-      const res = applyImportedData(d);
+      const res = Projects.restore(d);
       if(res){
         mountFontCards();
         saveAll();
@@ -5113,10 +5179,10 @@ function renderCTI(){
           <div class="stepper-wrap stepper-ct">
             <input type="number" id="ct_start_${i}" value="${ct.start}" min="0" oninput="cTypes[${i}].start=ctNum(this.value);rCoach()">
             <div class="stepper-btn-group">
-              <button type="button" class="stepper-btn step-up" onmousedown="startHoldStep('ct_start_${i}',1,event)" tabindex="-1" title="Increase">
+              <button type="button" class="stepper-btn step-up" onpointerdown="startHoldStep('ct_start_${i}',1,event)" tabindex="-1" title="Increase">
                 <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
               </button>
-              <button type="button" class="stepper-btn step-dn" onmousedown="startHoldStep('ct_start_${i}',-1,event)" tabindex="-1" title="Decrease">
+              <button type="button" class="stepper-btn step-dn" onpointerdown="startHoldStep('ct_start_${i}',-1,event)" tabindex="-1" title="Decrease">
                 <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
             </div>
@@ -5127,10 +5193,10 @@ function renderCTI(){
           <div class="stepper-wrap stepper-ct">
             <input type="number" id="ct_end_${i}" value="${ct.end}" min="0" oninput="cTypes[${i}].end=ctNum(this.value);rCoach()">
             <div class="stepper-btn-group">
-              <button type="button" class="stepper-btn step-up" onmousedown="startHoldStep('ct_end_${i}',1,event)" tabindex="-1" title="Increase">
+              <button type="button" class="stepper-btn step-up" onpointerdown="startHoldStep('ct_end_${i}',1,event)" tabindex="-1" title="Increase">
                 <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
               </button>
-              <button type="button" class="stepper-btn step-dn" onmousedown="startHoldStep('ct_end_${i}',-1,event)" tabindex="-1" title="Decrease">
+              <button type="button" class="stepper-btn step-dn" onpointerdown="startHoldStep('ct_end_${i}',-1,event)" tabindex="-1" title="Decrease">
                 <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
             </div>
@@ -5141,10 +5207,10 @@ function renderCTI(){
           <div class="stepper-wrap stepper-ct">
             <input type="number" id="qty_coach_${i}" value="${ct.qty}" min="1" oninput="setCoachQty(${i},parseInt(this.value)||1,true)">
             <div class="stepper-btn-group">
-              <button type="button" class="stepper-btn step-up" onmousedown="startHoldStep('qty_coach_${i}',1,event)" tabindex="-1" title="Increase">
+              <button type="button" class="stepper-btn step-up" onpointerdown="startHoldStep('qty_coach_${i}',1,event)" tabindex="-1" title="Increase">
                 <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
               </button>
-              <button type="button" class="stepper-btn step-dn" onmousedown="startHoldStep('qty_coach_${i}',-1,event)" tabindex="-1" title="Decrease">
+              <button type="button" class="stepper-btn step-dn" onpointerdown="startHoldStep('qty_coach_${i}',-1,event)" tabindex="-1" title="Decrease">
                 <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
             </div>
@@ -5196,27 +5262,59 @@ function buildCoachHTML(){
   const list = buildCoachHTMLList(9999);
   return list.length ? list[0] : '<div style="padding:16px;color:#999;font-family:Arial">Add coach types above</div>';
 }
-function _rCoachImpl(){document.getElementById('pv-coach').innerHTML=buildCoachHTML()}
+function _rCoachImpl(){const host=document.getElementById('pv-coach');host.style.setProperty('--plate-width',sv('c-pw')+'px');host.innerHTML=buildCoachHTML()}
 
 // ===================== PDF EXPORT ==============================
+function skipEditorUI(el){
+  return el.classList.contains('app-shell')||el.classList.contains('exp-modal-overlay')||el.tagName==='DIALOG'||el.id==='inspector'
+}
 async function toCanvas(html){
   if(!html)return null;
   const wrap=document.createElement('div');
   wrap.style.cssText='position:fixed;left:-9999px;top:0;background:#fff;padding:4px;display:inline-block';
   wrap.innerHTML=html;
   document.body.appendChild(wrap);
+  try{
+  checkExport();
   const imgs=wrap.querySelectorAll('img');
   await Promise.all([...imgs].map(img=>img.complete?Promise.resolve():new Promise(r=>{img.onload=r;img.onerror=r;})));
   await new Promise(r=>setTimeout(r, imgs.length ? 40 : 10));
-  const cv=await html2canvas(wrap,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
-  document.body.removeChild(wrap);
-  return(cv.width&&cv.height)?cv:null;
+  await document.fonts?.ready;
+  checkExport();
+  const scale=exportQuality()==='standard'?1:exportQuality()==='high'?1.5:2;
+  const cv=await html2canvas(wrap,{ignoreElements:skipEditorUI,scale,backgroundColor:'#ffffff',useCORS:true,logging:false});
+  checkExport();
+  if(!cv.width||!cv.height)throw Error('Empty canvas. Retry with Standard quality.');
+  return cv;
+  }finally{wrap.remove()}
 }
 // shared PDF builder. groups: [{html:[htmlStrings], newPage:bool}] — each group's boards are kept together on one page.
 // Dynamic filename builder: Defined earlier near downloadJSON
 
 // Progress modal controllers
+let pdfCancelled=false;
+function checkExport(){
+  if(pdfCancelled)throw new DOMException('Export cancelled','AbortError');
+}
+function cancelExport(){
+  pdfCancelled=true;
+  document.getElementById('exp-modal-status').textContent='Cancelling…';
+}
+function exportQuality(){
+  return localStorage.getItem('panelQuality')||'print';
+}
+async function encodePage(cv,quality){
+  checkExport();
+  if(!cv?.width||!cv?.height)throw Error('Page could not be rendered. Try Standard quality.');
+  const width=cv.width,height=cv.height;
+  try{
+    const blob=await new Promise(resolve=>cv.toBlob(resolve,'image/jpeg',exportQuality()==='standard' ? .86 : quality));
+    if(!blob)throw Error('Image too large. Try Standard quality.');
+    return {width,height,bytes:new Uint8Array(await blob.arrayBuffer())};
+  }finally{cv.width=cv.height=0}
+}
 function showExportModal(filename){
+  pdfCancelled=false;
   const modal = document.getElementById('export-progress-modal');
   if(!modal) return;
   const bar = document.getElementById('exp-circle-bar');
@@ -5291,7 +5389,7 @@ async function generatePDF(groups, filename){
     const canvases = [];
     for(const html of htmlList){
       const cv = await toCanvas(html);
-      if(cv) canvases.push(cv);
+      canvases.push(await encodePage(cv,0.96));
       completed++;
       const pct = Math.round((completed / (totalCanvases + 1)) * 88);
       updateExportProgress(pct, `Rendering board ${completed} of ${totalCanvases}...`, `${completed} / ${totalCanvases}`);
@@ -5325,7 +5423,7 @@ async function generatePDF(groups, filename){
       let startY = MARGIN_TOP + Math.max(0, (USABLE_H - groupH) / 2);
 
       canvases.forEach((cv, i) => {
-        pdf.addImage(cv.toDataURL('image/jpeg', 0.96), 'JPEG', startX, startY, renderW, heights[i]);
+        pdf.addImage(cv.bytes, 'JPEG', startX, startY, renderW, heights[i]);
         startY += heights[i] + gap;
         pgHasContent = true;
         any = true;
@@ -5354,7 +5452,7 @@ async function generatePDF(groups, filename){
           addPage();
         }
 
-        pdf.addImage(cv.toDataURL('image/jpeg', 0.96), 'JPEG', boardX, curY, renderBoardW, boardH);
+        pdf.addImage(cv.bytes, 'JPEG', boardX, curY, renderBoardW, boardH);
         curY += boardH + gap;
         pgHasContent = true;
         any = true;
@@ -5363,11 +5461,12 @@ async function generatePDF(groups, filename){
   }
 
   for(const g of groups){
+    checkExport();
     if(g.newPage && pgHasContent) addPage();
     if(g.isDemandPage){
       const cv = await toCanvas(g.html[0]);
       if(cv){
-        addLetterToPdf(pdf, cv, PAGE_W, PAGE_H);
+        addLetterToPdf(pdf, cv, PAGE_W, PAGE_H);cv.width=cv.height=0;
         pgHasContent = true;
         any = true;
       }
@@ -5382,8 +5481,9 @@ async function generatePDF(groups, filename){
       for(let si = 0; si < g.stickers.length; si++){
         const st = g.stickers[si];
         let cv = null;
-        try{ cv = await toStickerCanvas(g.html[si], st.wpx, st.hpx); }catch(e){ console.error(e); }
-        imgs[st.id] = cv ? cv.toDataURL('image/jpeg', 0.97) : null;
+        checkExport();
+        cv=await toStickerCanvas(g.html[si], st.wpx, st.hpx);
+        imgs[st.id]=(await encodePage(cv,0.97)).bytes;
         completed++;
         const pct = Math.round((completed / (totalCanvases + 1)) * 88);
         updateExportProgress(pct, `Rendering sticker ${si + 1} of ${g.stickers.length}...`, `${completed} / ${totalCanvases}`);
@@ -5430,6 +5530,7 @@ async function generatePDF(groups, filename){
   updateExportProgress(95, 'Compiling & formatting PDF pages...', `${totalCanvases} / ${totalCanvases}`);
   await new Promise(r => setTimeout(r, 40));
 
+  checkExport();
   const saveState = await savePdfSecure(pdf, filename);
 
   updateExportProgress(100, saveState === 'protected' ? (pdfSec.requireOpenPassword ? '🔒 Protected PDF saved — password needed to open' : '🔒 Protected PDF saved — opens freely, edit/copy locked') : (saveState === 'cancelled' ? 'Export cancelled' : '✓ PDF Generated & Downloaded!'), `${totalCanvases} / ${totalCanvases}`);
@@ -5611,7 +5712,7 @@ async function initDemandConfig() {
   const yyyy = today.getFullYear();
   const mm = String(today.getMonth() + 1).padStart(2, '0');
   const dd = String(today.getDate()).padStart(2, '0');
-  currentDemandDate = `${yyyy}-${mm}-${dd}`;
+  currentDemandDate = loadSaved()?.demandDate || `${yyyy}-${mm}-${dd}`;
   const dateInput = document.getElementById('demand-date');
   if(dateInput) dateInput.value = currentDemandDate;
   updateCalLabel('demand-date');
@@ -5863,7 +5964,7 @@ document.addEventListener('click', function(e){
 });
 
 function onDemandDateChanged(val) {
-  currentDemandDate = val;
+  currentDemandDate = val;saveAll();
   updateDemandPreviewIfOpen();
 }
 
@@ -6261,6 +6362,7 @@ function updateDemandPreviewIfOpen() {
 }
 
 async function exportDemandLetterOnly() {
+  pdfCancelled=false;
   if(typeof window.jspdf === 'undefined' || typeof html2canvas === 'undefined'){
     alert('The PDF library (jsPDF / html2canvas) failed to load. Check your internet connection, reload the page and try again.');
     return;
@@ -6488,11 +6590,12 @@ async function tbBuildExportGroups(){
   if(!skipCurrent) buildCurrentTrainBoardGroups(groups);
   if(typeof trainBatch !== 'undefined' && trainBatch.length){
     const liveSnap = tbSnapshotCurrent();
-    for(const entry of trainBatch){
-      tbApplySnapshot(entry.data);
-      buildCurrentTrainBoardGroups(groups);
-    }
-    tbApplySnapshot(liveSnap);
+    try{
+      for(const entry of trainBatch){
+        tbApplySnapshot(entry.data);
+        buildCurrentTrainBoardGroups(groups);
+      }
+    }finally{tbApplySnapshot(liveSnap)}
   }
   if(typeof includeAwInExport !== 'undefined' && includeAwInExport){
     const awG = await awBuildGroup();
@@ -6589,9 +6692,10 @@ async function exportMergedPDF(){
     const groups = await tbBuildExportGroups();
     await generatePDF(groups, filename);
   } catch(err) {
-    console.error(err);
     hideExportModal();
-    alert('Export error: ' + err.message);
+    if(err.name==='AbortError'){showToast('Export cancelled');return}
+    console.error(err);
+    if(confirm('Export failed: '+err.message+'\nRetry?'))setTimeout(exportMergedPDF,500);
   } finally{
     if(btn){ btn.innerHTML=ICON.pdf+'<span>Export PDF</span>'; btn.disabled=false; }
     if(sBtn){ sBtn.innerHTML=ICON.pdf+'<span>Export All PDF</span>'; sBtn.disabled=false; }
@@ -6993,8 +7097,8 @@ function awRenderPreview(){
 // ---------- compact editor UI ----------
 function awStepRaw(eid, val, min, step, oninput, ph){
   return '<div class="aw-step"><input type="number" id="' + eid + '" value="' + val + '" min="' + min + '" step="' + step + '"' + (ph ? ' placeholder="' + ph + '"' : '') + ' oninput="' + oninput + '">' +
-    '<div class="aw-step-b"><button type="button" tabindex="-1" onmousedown="startHoldStep(\'' + eid + '\',1,event)"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button>' +
-    '<button type="button" tabindex="-1" onmousedown="startHoldStep(\'' + eid + '\',-1,event)"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div>';
+    '<div class="aw-step-b"><button type="button" tabindex="-1" onpointerdown="startHoldStep(\'' + eid + '\',1,event)"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button>' +
+    '<button type="button" tabindex="-1" onpointerdown="startHoldStep(\'' + eid + '\',-1,event)"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div></div>';
 }
 function awStep(sid, field, val, min, step, ph){
   return awStepRaw('aw_' + field + '_' + sid, val, min, step, "awSet('" + sid + "','" + field + "',this.value)", ph);
@@ -7313,10 +7417,10 @@ async function toStickerCanvas(html, wpx, hpx){
   wrap.innerHTML = html;
   document.body.appendChild(wrap);
   await new Promise(r => setTimeout(r, 30));
-  const sc = Math.max(1, Math.min(3, 5000 / Math.max(wpx, hpx)));
+  const sc = Math.max(1, Math.min(exportQuality()==='standard'?1:exportQuality()==='high'?2:3, 5000 / Math.max(wpx, hpx)));
   let cv = null;
   try{
-    cv = await html2canvas(wrap, { scale: sc, backgroundColor: '#ffffff', useCORS: true, logging: false, width: Math.ceil(wpx), height: Math.ceil(hpx) });
+    cv = await html2canvas(wrap, { ignoreElements:skipEditorUI,scale: sc, backgroundColor: '#ffffff', useCORS: true, logging: false, width: Math.ceil(wpx), height: Math.ceil(hpx) });
   } finally {
     document.body.removeChild(wrap);
   }
@@ -7347,9 +7451,10 @@ async function exportStickersOnly(){
     showExportModal(filename);
     await generatePDF([grp], filename);
   } catch(err){
-    console.error(err);
     hideExportModal();
-    alert('Export error: ' + err.message);
+    if(err.name==='AbortError'){showToast('Export cancelled');return}
+    console.error(err);
+    if(confirm('Export failed: '+err.message+'\nRetry?'))setTimeout(exportStickersOnly,500);
   } finally {
     if(btn) btn.disabled = false;
   }
@@ -7890,18 +7995,20 @@ function qcFixForm(){
   if(qc.tender.dir !== 'above') qc.tender.dir = 'below';
   if(['off', 'incl', 'add'].indexOf(qc.gst.mode) < 0) qc.gst.mode = 'off';
 }
-function qcSave(){
-  _debounced('qcsave', () => {
+function qcSave(){ saveAll(); _debounced('qcsave',qcPersist,250); }
+function qcPersist(){
+  if(window.__skipSave)return;
     try{
       localStorage.setItem(QC_KEY, JSON.stringify({ items: qc.items, form: qc.form, tender: qc.tender, gst: qc.gst, roundRate: qc.roundRate, conv: qc.conv }));
       localStorage.setItem(QC_ROWS_KEY, JSON.stringify(qc.rows));
-    }catch(e){}
-  }, 250);
+    }catch(e){window.Projects?.failed()}
 }
-function getQcData(){ return { version: '1.0', type: 'quantity_converter', items: qc.items, tender: qc.tender, gst: qc.gst, roundRate: qc.roundRate, rows: qc.rows }; }
+function getQcData(){ return { version: '1.0', type: 'quantity_converter', items: qc.items, form:qc.form, conv:qc.conv, tender: qc.tender, gst: qc.gst, roundRate: qc.roundRate, rows: qc.rows }; }
 function applyQcImport(d){
   if(!d) return;
   if(Array.isArray(d.items) && d.items.length) qc.items = d.items.map(qcSanItem);
+  if(d.form) Object.assign(qc.form,d.form);
+  if(d.conv) Object.assign(qc.conv,d.conv);
   if(d.tender) Object.assign(qc.tender, d.tender);
   if(d.gst) Object.assign(qc.gst, d.gst);
   if(d.roundRate !== undefined) qc.roundRate = !!d.roundRate;
@@ -8506,6 +8613,7 @@ function qcReportHTML(R, chunk, first, last){
   return h + '</div>';
 }
 async function qcExportPDF(){
+  pdfCancelled=false;
   if(!qc.rows.length){ showToast('Add at least one item to the estimate first', true); return; }
   if(typeof window.jspdf === 'undefined' || typeof html2canvas === 'undefined'){
     alert('The PDF library (jsPDF / html2canvas) failed to load. Check your internet connection, reload the page and try again.');
@@ -8523,7 +8631,7 @@ async function qcExportPDF(){
       const ratio = cv.height / cv.width;
       let w = 210, h = 210 * ratio;
       if(h > 297){ h = 297; w = 297 / ratio; }
-      pdf.addImage(cv.toDataURL('image/jpeg', 0.97), 'JPEG', (210 - w) / 2, 0, w, h);
+      pdf.addImage((await encodePage(cv,0.97)).bytes, 'JPEG', (210 - w) / 2, 0, w, h);
     }
     const st = await savePdfSecure(pdf, qcFileName('pdf'));
     if(st !== 'cancelled') showToast(st === 'protected' ? '🔒 Protected PDF downloaded' : '✓ PDF downloaded');
@@ -8589,6 +8697,7 @@ window.onload=function(){
     if(sv2.biUnresEn&&document.getElementById('bi-u-en'))document.getElementById('bi-u-en').value=sv2.biUnresEn;
     if(sv2.cTypesSave&&sv2.cTypesSave.length)cTypes=sv2.cTypesSave.map(c=>({letter:c.letter||'S',start:(c.start==null||isNaN(c.start))?1:c.start,end:(c.end==null||isNaN(c.end))?1:c.end,qty:c.qty||1,customQty:c.customQty||false}));
     if(sv2.cStyle)cStyle=sv2.cStyle;
+    if(sv2.coachSliders)applyCoachImport({sliders:sv2.coachSliders,cStyle});
     if(Array.isArray(sv2.trainBatch))trainBatch=sv2.trainBatch;
     if(sv2.trainBatchSeq)trainBatchSeq=sv2.trainBatchSeq;
     if(sv2.currentOrderType)currentOrderType=sv2.currentOrderType;
@@ -8617,6 +8726,7 @@ window.onload=function(){
   if(_nsMode)setTimeout(()=>showToast('✓ New session started'),700);
   initDemandConfig();
   initSidebarState();
+  if(localStorage.getItem('panelAutoHindi')==='false'&&autoHindiEnabled)toggleAutoHindi();
   initThemeState();
   setDestBoardMode(destMode);
   toggleCoachExport(includeCoachInExport);
@@ -8639,7 +8749,7 @@ if(typeof lucide!=='undefined') lucide.createIcons();
         <button type="button" class="ns-opt" data-mode="blank" onclick="nsSetMode('blank')"><b>Blank</b><small>Empty locations and no stickers — type everything yourself</small></button>
       </div>
       <label class="board-export-toggle is-on" style="align-self:flex-start"><input type="checkbox" id="ns-backup" checked onchange="nsBackupChanged(this)"><span class="chk-lbl" id="ns-backup-lbl">Save a backup JSON first: ON</span></label>
-      <div class="ns-keep">Kept as is: PDF security settings, theme, and the firm list from demand_config.json.</div>
+      <div class="ns-keep">Kept as is: PDF security settings, theme, and the firm list from demand_config.json, and saved project versions.</div>
     </div>
     <div class="ns-foot"><button type="button" class="btn btn-s" onclick="closeNewSession()">Cancel</button><button type="button" class="btn btn-p" id="ns-go" onclick="newSessionRun()">Start New Session</button></div>
   </div>
@@ -8683,7 +8793,7 @@ if(typeof lucide!=='undefined') lucide.createIcons();
     <div class="exp-modal-glow"></div>
     <div class="exp-modal-accent-line"></div>
 
-    <button type="button" class="exp-modal-close" onclick="hideExportModal()" title="Cancel & Close">
+    <button type="button" class="exp-modal-close" onclick="cancelExport()" title="Cancel & Close">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
     </button>
 
@@ -8744,6 +8854,9 @@ if(typeof lucide!=='undefined') lucide.createIcons();
   </div>
 </div>
 
+<script src="./projects.js"></script>
+<script src="./studio.js"></script>
+<script src="./editor.js"></script>
 </body>
 </html>
 

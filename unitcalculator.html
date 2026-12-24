@@ -149,7 +149,17 @@
             }
         }
     </style>
-</head>
+<style>
+@media screen and (max-width:700px){
+ body input,body select,body textarea{min-height:44px;font-size:16px!important}
+ body button{min-height:44px;white-space:normal}
+ main :is(.grid>*,.flex>*){min-width:0;overflow-wrap:anywhere}
+ main .grid-cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ main #rectDimensionInputs,main #circleDimensionInputs{grid-template-columns:minmax(0,1fr)}
+ table{min-width:540px}
+ div:has(>table){overflow:auto}
+}
+</style></head>
 <body class="text-slate-800 min-h-screen pb-12" onclick="closeDropdownOnOutside(event)">
 
     <!-- Screen Top Header -->
