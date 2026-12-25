@@ -1,3 +1,6 @@
+import { session } from "../../cloud/client";
+import { useStore } from "../../store";
+import { meta } from "../demand/orders";
 import React, { useRef } from "react";
 import { Calculator as Icon, X } from "lucide-react";
 import { ask, notice } from "../../Dialogs";
@@ -76,6 +79,8 @@ async function pdf(pages: string[], filename: string) {
   }
 }
 export function Calculator({ close }: { close: () => void }) {
+  const contract =
+    session?.settings.contracts?.[meta(useStore((s) => s.p)).depot];
   const ref = useRef<HTMLIFrameElement>(null);
   function mount() {
     const frame = ref.current!,
@@ -120,7 +125,24 @@ export function Calculator({ close }: { close: () => void }) {
         <iframe
           ref={ref}
           title="Unit and quantity converter"
-          srcDoc={source}
+          srcDoc={
+            !contract
+              ? source
+              : source.replace(
+                  "qcLoad();",
+                  "qcLoad();" +
+                    (contract.rate
+                      ? "for(const item of qc.items){item.unit='Sq Feet';item.rate=" +
+                        Number(contract.rate) +
+                        ";}"
+                      : "") +
+                    "qc.gst={mode:'" +
+                    (contract.gst ? "add" : "off") +
+                    "',pct:" +
+                    Number(contract.gst) +
+                    "};",
+                )
+          }
           onLoad={mount}
         />
       </section>

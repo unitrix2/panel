@@ -4,9 +4,15 @@ Production runs at https://panelboard.pages.dev/ from the main branch of unitrix
 
 The original 29 files at a359ba48 are preserved in backup/original-panel-a359ba48.zip. SHA-256 is 497ad7307f4200ef5a71c2e7dcb6d9896ea82e17f3e1a497b3e2dbf43e4be4a1. This archive stays outside the public build directory. Only RailStudio is served on Pages. Browser storage created by the retired editor is left untouched.
 
-## Orders
+## Cloud projects
 
-Sign in before designing. Projects → Repeat orders → Save train creates an immutable snapshot in the assigned depot. Search by train number, route or name. Print PDF reuses the board selection, splits, layout and quantities. Repeat & edit loads a copy. Both use today's demand date and clear the previous letter reference. A combined PDF download also records a snapshot. The app does not submit print jobs to a supplier. Saved orders refer to the current firm and depot directory. Review contract changes before reordering. Guest records and unsaved drafts stay local. The archive is not automatic cross-device draft sync.
+Signed-in users edit a versioned cloud project. Changes queue automatically after 1.6 seconds of inactivity. Ctrl+S flushes the queue. Device drafts recover pending edits. Reopening a project loads the latest revision. A stale revision is rejected, so either save a separate copy or explicitly discard unsynced changes and reopen. Guests retain local storage under the configured access policy.
+
+Projects shows one current head per project. Prior project records are preserved individually because identical train numbers may refer to different artwork. Historical order records stay in rs_records and their previous export events stay in rs_events. New exports use temporary selection, quantity, warranty and letter fields and add activity without creating project rows. Repeated exports are not expenditure.
+
+The owner grants Control Panel access under Permissions. Individual overrides take priority over role settings. Panel, depot activity and user management are separate grants. Only the owner can change grants, directory, contracts and global defaults. A master is local unless explicitly shared. Shared projects outside the depot are read-only. Copies become independent depot projects. The server checks permissions and revisions on writes. Settings refresh on reload.
+
+The migration creates initial directory and record index snapshots within Turso. Existing project payloads remain intact. Images in new versions are content-addressed. Recycle bin and versions do not auto-purge. The UI lists the most recent 30 versions and 500 events.
 
 ## Operations
 

@@ -1,3 +1,4 @@
+import { freshProject, safe, copyProject } from "./cloud/sync";
 import { Repeat } from "./cloud/Repeat";
 import { allowed, session } from "./cloud/client";
 import { archive, snapshot } from "./cloud/archive";
@@ -16,7 +17,7 @@ export function Library({ close }: { close: () => void }) {
       { name: string; p: Project; mode: number; design: boolean }[]
     >([]),
     [name, rename] = useState("");
-  const [tab, go] = useState(0);
+  const [tab, go] = useState(session?.me ? 1 : 0);
   const file = useRef<HTMLInputElement>(null);
   async function refresh() {
     try {
@@ -46,7 +47,7 @@ export function Library({ close }: { close: () => void }) {
       });
       if (!design && session?.me) {
         try {
-          await archive(name, snapshot(p, mode));
+          await safe();
         } catch (e) {
           notice("Local copy saved. Cloud save failed. " + String(e));
           return;
@@ -72,9 +73,11 @@ export function Library({ close }: { close: () => void }) {
           <button onClick={close}>×</button>
         </div>
         <div className="tabs">
-          <button className={!tab ? "active" : ""} onClick={() => go(0)}>
-            Repeat orders
-          </button>
+          {!session?.me && (
+            <button className={!tab ? "active" : ""} onClick={() => go(0)}>
+              Repeat orders
+            </button>
+          )}
           <button className={tab ? "active" : ""} onClick={() => go(1)}>
             Projects & templates
           </button>
@@ -120,6 +123,7 @@ export function Library({ close }: { close: () => void }) {
                 if (!f) return;
                 try {
                   const v = JSON.parse(await f.text());
+                  if (session?.me) await freshProject();
                   if (v.data?.routes?.length === 3) {
                     const next = sample();
                     next.routes[0] = v.data.routes[0];
@@ -151,7 +155,15 @@ export function Library({ close }: { close: () => void }) {
               <div key={v.name} className="line">
                 <button
                   className="grow"
-                  onClick={() => {
+                  onClick={async () => {
+                    if (session?.me) {
+                      try {
+                        await freshProject();
+                      } catch (e) {
+                        notice(String(e));
+                        return;
+                      }
+                    }
                     load(
                       v.design
                         ? {
@@ -177,8 +189,14 @@ export function Library({ close }: { close: () => void }) {
                   <button
                     onClick={async () => {
                       try {
-                        await archive(v.name, snapshot(v.p, v.mode));
-                        go(0);
+                        if (session?.me) {
+                          await safe();
+                          await copyProject(snapshot(v.p, v.mode));
+                          close();
+                        } else {
+                          await archive(v.name, snapshot(v.p, v.mode));
+                          go(0);
+                        }
                       } catch (e) {
                         notice(String(e));
                       }

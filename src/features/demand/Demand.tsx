@@ -1,3 +1,4 @@
+import { session, api } from "../../cloud/client";
 import React, { useState } from "react";
 import { X, Plus, Download, Trash2, TrainFront } from "lucide-react";
 import { patch, useStore } from "../../store";
@@ -47,6 +48,11 @@ export function Demand({
           signal,
         ),
       );
+      if (session?.me)
+        await api("exportLog", {
+          format: "Demand PDF",
+          detail: route(p).numbers + " · " + d.date,
+        }).catch(() => notice("Downloaded. Activity log unavailable."));
     } catch (e) {
       notice(String(e));
     } finally {
@@ -145,7 +151,14 @@ export function Demand({
               Depot
               <Select
                 value={d.depot}
-                onChange={(e) => edit({ depot: e.target.value })}
+                onChange={(e) =>
+                  edit({
+                    depot: e.target.value,
+                    firm:
+                      session?.settings.contracts?.[e.target.value]?.firm ??
+                      meta(p).firm,
+                  })
+                }
               >
                 {depots.map((t) => (
                   <option key={t.code} value={t.code}>

@@ -1,3 +1,17 @@
+import {
+  Gauge,
+  Users,
+  UserPlus,
+  ShieldCheck,
+  Settings2,
+  KeyRound,
+  Building2,
+  MapPin,
+  Receipt,
+  Activity,
+} from "lucide-react";
+import { Overview, Permissions, Contracts, Defaults } from "./Controls";
+import { safe } from "./sync";
 import React, { useEffect, useState, useRef } from "react";
 import { session, connect, api, User, Config, cloud } from "./client";
 import { start } from "../store";
@@ -25,6 +39,7 @@ async function derive(input: string, username: string) {
   ).join("");
 }
 export function CloudGate({ children }: { children: React.ReactNode }) {
+  const [admin, panel] = useState(false);
   const [ready, show] = useState(false),
     [open, toggle] = useState(false),
     [error, fail] = useState("");
@@ -35,13 +50,33 @@ export function CloudGate({ children }: { children: React.ReactNode }) {
           await start(
             session?.me ? session.me.id + "-" + session.me.depot : undefined,
           );
+        if (session?.me) await (await import("./sync")).resume();
         show(true);
         if (location.hash.startsWith("#setup=")) toggle(true);
       })
       .catch((e) => fail(String(e)));
-    const login = () => toggle(true);
+    const login = () => {
+      panel(false);
+      toggle(true);
+    };
+    const control = () => {
+      if (session?.power.panel) {
+        panel(true);
+        toggle(true);
+      }
+    };
+    window.addEventListener("rail-admin", control);
+    if (location.pathname === "/admin")
+      setTimeout(() => {
+        if (session?.power.panel) control();
+        else if (!session?.me) login();
+      }, 100);
+
     window.addEventListener("rail-account", login);
-    return () => window.removeEventListener("rail-account", login);
+    return () => {
+      window.removeEventListener("rail-account", login);
+      window.removeEventListener("rail-admin", control);
+    };
   }, []);
   if (error)
     return (
@@ -56,18 +91,28 @@ export function CloudGate({ children }: { children: React.ReactNode }) {
     <>
       {!required && children}
       {session && (open || required) && (
-        <Account close={required ? undefined : () => toggle(false)} />
+        <Account
+          admin={admin}
+          close={
+            required
+              ? undefined
+              : () => {
+                  toggle(false);
+                  if (admin) history.replaceState(null, "", "/");
+                }
+          }
+        />
       )}
     </>
   );
 }
-function Account({ close }: { close?: () => void }) {
+function Account({ close, admin }: { admin: boolean; close?: () => void }) {
   const { me, settings, setup, revision, googleId } = session!,
     owner = me?.role === "owner";
   const [tab, go] = useState(
     me
-      ? owner
-        ? "Users"
+      ? admin
+        ? "Overview"
         : "Profile"
       : setup && location.hash.startsWith("#setup=")
         ? "Setup"
@@ -100,7 +145,7 @@ function Account({ close }: { close?: () => void }) {
   const refresh = async () => list(await api("users"));
   useEffect(() => {
     notify("");
-    if (tab === "Users") run(refresh);
+    if (tab === "Users" || tab === "Permissions") run(refresh);
     if (tab === "Activity") run(async () => events(await api("events")));
   }, [tab]);
   useEffect(() => {
@@ -134,9 +179,39 @@ function Account({ close }: { close?: () => void }) {
       script.remove();
     };
   }, [tab, depot]);
+  const icons: Record<string, React.ElementType> = {
+    Overview: Gauge,
+    Users,
+    Create: UserPlus,
+    Permissions: ShieldCheck,
+    Defaults: Settings2,
+    Access: KeyRound,
+    Firms: Building2,
+    Depots: MapPin,
+    Contracts: Receipt,
+    Activity,
+  };
+  const [query, search] = useState("");
+  const matches = (entry: any) =>
+    Object.values(entry).join(" ").toLowerCase().includes(query.toLowerCase());
   const tabs = me
-    ? owner
-      ? ["Users", "Create", "Access", "Firms", "Depots", "Activity", "Profile"]
+    ? admin
+      ? [
+          "Overview",
+          ...(session!.power.users ? ["Users"] : []),
+          ...(owner
+            ? [
+                "Create",
+                "Permissions",
+                "Defaults",
+                "Access",
+                "Firms",
+                "Depots",
+                "Contracts",
+              ]
+            : []),
+          ...(session!.power.activity ? ["Activity"] : []),
+        ]
       : ["Profile"]
     : [
         "Sign in",
@@ -159,6 +234,14 @@ function Account({ close }: { close?: () => void }) {
   const group = tab === "Firms" ? "firms" : "depots";
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (me) {
+      try {
+        await safe();
+      } catch (e) {
+        notify(String(e));
+        return;
+      }
+    }
     const body = Object.fromEntries(new FormData(e.currentTarget));
     await run(async () => {
       if (tab === "Setup" && body.temporary !== "1234")
@@ -207,16 +290,20 @@ function Account({ close }: { close?: () => void }) {
     });
   }
   return (
-    <div className="shade accountShade">
+    <div className={"shade accountShade " + (admin ? "adminScreen" : "")}>
       <div className="library accountBox">
         <div className="line">
           <Cloud />
           <h2 className="grow">
-            RailStudio · {me ? (owner ? "Super Admin" : me.depot) : "Account"}
+            {admin ? "Control Panel" : "RailStudio"} ·{" "}
+            {me ? (owner ? "Super Admin" : me.depot) : "Account"}
           </h2>
           {close && (
-            <button aria-label="Close" onClick={close}>
-              <X />
+            <button
+              aria-label={admin ? "Back to Studio" : "Close"}
+              onClick={close}
+            >
+              {admin ? "Back to Studio" : <X />}
             </button>
           )}
         </div>
@@ -225,15 +312,20 @@ function Account({ close }: { close?: () => void }) {
             <button
               key={t}
               className={tab === t ? "active" : ""}
-              onClick={() => go(t)}
+              onClick={() => {
+                search("");
+                go(t);
+              }}
             >
+              {admin && icons[t] && React.createElement(icons[t])}
               {t}
             </button>
           ))}
-          {me && (
+          {me && !admin && (
             <button
               onClick={() =>
                 run(async () => {
+                  await safe();
                   await api("logout");
                   location.reload();
                 })
@@ -244,13 +336,43 @@ function Account({ close }: { close?: () => void }) {
           )}
         </div>
         <div role="status">{message}</div>
-        {tab === "Users" ? (
-          users.map((u) => (
+        {admin && <h2>{tab}</h2>}
+        {["Users", "Activity"].includes(tab) && (
+          <input
+            placeholder={"Search " + tab.toLowerCase()}
+            value={query}
+            onChange={(e) => search(e.target.value)}
+          />
+        )}
+        {tab === "Overview" ? (
+          <Overview />
+        ) : tab === "Users" ? (
+          users.filter(matches).map((u) => (
             <div key={u.id} className="accountRow">
               <b>
                 {u.username} · {u.status}
               </b>
               <small>{u.email}</small>
+              {owner && u.role !== "owner" && (
+                <button
+                  onClick={() =>
+                    run(async () => {
+                      if (
+                        await ask(
+                          "Sign out on all devices?",
+                          u.username,
+                          "End sessions",
+                        )
+                      ) {
+                        await api("endSessions", { id: u.id });
+                        notify("Sessions ended");
+                      }
+                    })
+                  }
+                >
+                  End sessions
+                </button>
+              )}
               {u.role !== "owner" && (
                 <div className="line">
                   <Select
@@ -281,7 +403,7 @@ function Account({ close }: { close?: () => void }) {
                       )
                     }
                   >
-                    {["user", "admin"].map((t) => (
+                    {(owner ? ["user", "admin"] : ["user"]).map((t) => (
                       <option key={t}>{t}</option>
                     ))}
                   </Select>
@@ -308,20 +430,29 @@ function Account({ close }: { close?: () => void }) {
             </div>
           ))
         ) : tab === "Activity" ? (
-          logs.map((e, i) => (
+          logs.filter(matches).map((e, i) => (
             <div className="accountRow" key={i}>
               <b>
                 {e.action} · {e.username}
               </b>
               <small>
-                {e.depot} · {new Date(e.created).toLocaleString("en-GB")} ·{" "}
-                {e.target}
+                {e.depot} ·{" "}
+                {new Date(e.created)
+                  .toLocaleString("en-GB")
+                  .replaceAll("/", "-")}{" "}
+                · <span style={{ whiteSpace: "pre-wrap" }}>{e.target}</span>
               </small>
             </div>
           ))
         ) : (
           <form key={tab} onSubmit={submit}>
-            {tab === "Access" ? (
+            {tab === "Defaults" ? (
+              <Defaults {...{ cfg, configure, users }} />
+            ) : tab === "Permissions" ? (
+              <Permissions {...{ cfg, configure, users }} />
+            ) : tab === "Contracts" ? (
+              <Contracts {...{ cfg, configure, users }} />
+            ) : tab === "Access" ? (
               <>
                 <h3>Who can use RailStudio?</h3>
                 {(["A", "B", "C"] as const).map((policy, i) => (

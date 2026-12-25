@@ -1,0 +1,379 @@
+.cloudDot {
+  position: relative;
+  z-index: 6;
+}
+.cloudDot > button {
+  font-size: 12px;
+  gap: 6px;
+}
+.cloudMenu {
+  position: absolute;
+  top: calc(100% + 10px);
+  z-index: 100;
+  left: 0;
+  display: grid;
+  gap: 12px;
+  background: var(--surface);
+  width: min(310px, 92vw);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 15px 60px #14255330;
+  padding: 20px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  animation: appear 0.22s;
+}
+.cloudMenu b {
+  color: #0ba481;
+}
+.spinIcon {
+  animation: rotateCloud 1s linear infinite;
+}
+.pulseIcon {
+  animation: cloudPulse 3s ease infinite;
+}
+@keyframes rotateCloud {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes cloudPulse {
+  50% {
+    filter: drop-shadow(0 0 4px currentColor);
+    opacity: 0.75;
+  }
+}
+.shade .library.projectHub {
+  width: min(1120px, 96vw);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: auto;
+  max-width: 96vw;
+}
+.projectHub > input,
+.projectTools input:not([type="checkbox"]) {
+  padding: 12px;
+  border-radius: 12px;
+  width: 100%;
+}
+.projectGrid,
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(294px, 100%), 1fr));
+  gap: 16px;
+  border: 0;
+  padding: 2px;
+  margin: 0;
+  min-width: 0;
+  align-items: start;
+}
+.projectGrid {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.projectGrid.listView {
+  grid-template-columns: 1fr;
+}
+.projectGrid > section,
+.metrics > div,
+.permissionRow {
+  border: 1px solid var(--line);
+  background: var(--tint);
+  padding: 16px;
+  border-radius: 18px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  transition: 0.2s;
+}
+.projectGrid > section:hover {
+  border-color: var(--accent);
+}
+.projectHub .line,
+.exportGroup > .line {
+  flex-wrap: wrap;
+}
+.projectGrid button {
+  padding: 7px;
+  font-size: 12px;
+  background: var(--surface);
+}
+.projectGrid strong {
+  font-size: 12px;
+  color: var(--accent);
+}
+.trainThumb {
+  background: white;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  height: 130px;
+}
+.trainThumb svg {
+  width: 100%;
+  height: 106px;
+}
+.projectTools {
+  display: grid;
+  gap: 8px;
+  animation: appear 0.22s;
+}
+.projectTools input[type="checkbox"] {
+  width: auto;
+}
+.exportQty {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.exportQty label {
+  display: grid;
+  gap: 3px;
+  font-size: 11px;
+}
+.exportQty input[type="number"] {
+  width: 63px;
+  padding: 6px;
+}
+.exportQty input[type="checkbox"] {
+  width: 17px;
+}
+.adminScreen.shade {
+  background: var(--bg);
+  padding: 0;
+  align-items: start;
+}
+.adminScreen .library.accountBox {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  width: 100vw;
+  max-width: none;
+  height: calc(100dvh - 24px);
+  max-height: none;
+  padding: 100px max(4vw, 24px) 40px max(256px, 20vw);
+  background: var(--bg);
+  display: block;
+}
+.adminScreen .accountBox > .line:first-child {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 2;
+  background: var(--surface);
+  padding: 15px 24px;
+  border-bottom: 1px solid var(--line);
+  height: 72px;
+}
+.adminScreen .accountBox > .line:nth-child(2) {
+  position: fixed;
+  inset: 72px auto 24px 0;
+  background: linear-gradient(145deg, #222747, #11162f);
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: stretch;
+  overflow: auto;
+  width: max(224px, 17vw);
+  padding: 18px;
+  gap: 6px;
+}
+.adminScreen .accountBox > .line:nth-child(2) button {
+  color: #d7ddff;
+  justify-content: start;
+  padding: 14px;
+  background: transparent;
+  border: 0;
+}
+.adminScreen .accountBox > .line:nth-child(2) button:is(:hover, .active) {
+  background: #ffffff22;
+  color: white;
+  box-shadow: inset 3px 0 #a79bff;
+}
+.adminScreen .accountRow,
+.adminScreen .permissionRow,
+.metrics > div {
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: 0 6px 16px #20224906;
+}
+.adminScreen form,
+.overview {
+  max-width: 1100px;
+  display: grid;
+  gap: 14px;
+  animation: appear 0.25s;
+}
+.metrics {
+  grid-template-columns: repeat(3, 1fr);
+}
+.metrics > div {
+  color: var(--muted);
+}
+.metrics svg {
+  color: var(--accent);
+}
+.metrics b {
+  font-size: 28px;
+  color: var(--ink);
+}
+.bar {
+  flex: 1;
+  height: 9px;
+  background: var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.bar > div {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 8px;
+  animation: growBar 0.6s;
+  transform-origin: left;
+}
+@keyframes growBar {
+  from {
+    transform: scaleX(0);
+  }
+}
+.permissionRow {
+  grid-template-columns: 1fr auto minmax(245px, 36%);
+  align-items: center;
+}
+.adminScreen .permissionRow .tabs {
+  display: flex;
+  margin: 0;
+}
+.adminScreen form > .primary {
+  position: sticky;
+  bottom: 4px;
+}
+@media (max-width: 1000px) {
+  .cloudDot > button span {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .studio header:has(.cloudDot) {
+    gap: 0;
+    justify-content: space-between;
+    padding-inline: 3px;
+  }
+  .studio header:has(.cloudDot) button {
+    padding-inline: 4px;
+    min-width: 26px;
+  }
+  .cloudMenu {
+    position: fixed;
+    left: 4vw;
+    top: 56px;
+  }
+  .studio header .cloudMenu button {
+    width: auto;
+  }
+  .studio .dock:has([aria-label="Control Panel"]) button {
+    min-width: 0;
+    font-size: 9px;
+  }
+  .adminScreen .library.accountBox {
+    padding: 130px 12px 35px;
+  }
+  .adminScreen .accountBox > .line:nth-child(2) {
+    top: 66px;
+    bottom: auto;
+    width: 100%;
+    flex-direction: row;
+    padding: 6px;
+    z-index: 2;
+  }
+  .adminScreen .accountBox > .line:nth-child(2) button {
+    white-space: nowrap;
+    padding: 10px;
+  }
+  .adminScreen .accountBox > .line:first-child {
+    padding: 8px;
+    height: 66px;
+  }
+  .adminScreen h2 {
+    font-size: 13px;
+  }
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .permissionRow {
+    grid-template-columns: 1fr;
+  }
+  .projectHub .projectTabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    min-height: 44px;
+  }
+  .projectTabs button {
+    white-space: nowrap;
+  }
+  .projectHub .projectGrid {
+    min-height: 35dvh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cloudDot svg,
+  .bar > div {
+    animation: none;
+  }
+}
+
+.projectHub .projectTabs button {
+  flex: none;
+  min-width: max-content;
+}
+.projectHub .projectTabs {
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  min-height: 44px;
+}
+.adminScreen .accountBox form input[type="color"] {
+  height: 48px;
+}
+.projectGrid input[type="checkbox"] {
+  width: 16px;
+}
+.projectGrid section {
+  max-width: 100%;
+}
+.projectHub .projectGrid:not(.listView) {
+  grid-template-columns: repeat(auto-fill, minmax(min(315px, 100%), 1fr));
+}
+.projectGrid section .line button.primary {
+  background: var(--accent);
+  color: white;
+}
+
+.adminScreen .accountBox > input {
+  margin: 12px 0;
+}
+.adminScreen .accountBox > h2 {
+  margin-bottom: 18px;
+}
+.adminScreen .accountBox > .line:nth-child(2) svg {
+  width: 17px;
+  margin-right: 7px;
+}
+.adminScreen .accountBox > .line:nth-child(2) button {
+  flex: none;
+}
+.adminScreen .accountBox .permissionRow button {
+  min-width: 0;
+}
+
+.rail [inert] {
+  opacity: 0.66;
+}
+.projectHub .projectTabs button {
+  flex: 0 0 auto !important;
+}
+.cloudMenu {
+  line-height: 1.45;
+}

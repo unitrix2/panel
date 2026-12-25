@@ -1,3 +1,4 @@
+import { session } from "../../cloud/client";
 import { Project, sample } from "../../model";
 import { catalog, choice, Item } from "../catalog";
 import { firms, depots } from "./directory";
@@ -16,7 +17,7 @@ export const validDate = (v: string) => {
 export type Meta = NonNullable<Project["demand"]>;
 export const meta = (p: Project): Meta =>
   p.demand ?? {
-    firm: firms[0].id,
+    firm: session?.settings.contracts?.[depots[0].code]?.firm ?? firms[0].id,
     depot: depots[0].code,
     date: today(),
     ref: "",

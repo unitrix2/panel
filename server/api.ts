@@ -1,3 +1,4 @@
+import { rights, access } from "../src/cloud/rights";
 import { createClient, type Client } from "@libsql/client/web";
 import {
   pbkdf2Sync,
@@ -24,6 +25,26 @@ function encode(password: string, salt = rand()) {
 }
 const str = z.string().trim().min(1).max(240);
 const config = z.object({
+  defaults: z
+    .object({
+      ink: z.string().regex(/^#[a-f0-9]{6}$/i),
+      border: z.number().min(0).max(20),
+      opacity: z.number().min(0).max(100),
+      heading: str,
+    })
+    .optional(),
+  rules: z.record(z.string(), z.record(z.string(), z.boolean())).optional(),
+  contracts: z
+    .record(
+      z.string(),
+      z.object({
+        firm: str,
+        rate: z.number().nonnegative(),
+        gst: z.number().nonnegative(),
+        expiry: z.string().optional(),
+      }),
+    )
+    .optional(),
   policy: z.enum(["A", "B", "C"]),
   register: z.boolean(),
   google: z.boolean(),
@@ -144,8 +165,21 @@ export async function api(req: Request, env: Env, db: Client) {
     if (path === "session")
       return send({
         me: me || null,
+        power: rights(me, settings.rules),
         settings: {
           ...settings,
+          rules: owner ? settings.rules : undefined,
+          contracts: owner
+            ? settings.contracts
+            : me
+              ? { [String(me.depot)]: settings.contracts?.[String(me.depot)] }
+              : undefined,
+          firms:
+            !owner && me && settings.contracts?.[String(me.depot)]
+              ? settings.firms.filter(
+                  (f) => f.id === settings.contracts?.[String(me.depot)].firm,
+                )
+              : settings.firms,
           depots:
             me && !owner
               ? settings.depots.filter((x) => x.code === me.depot)
@@ -261,25 +295,218 @@ export async function api(req: Request, env: Env, db: Client) {
       return send({ ok: true });
     }
     check(me, "Sign in again", 401);
+    const power = rights(me, settings.rules);
+    const staff = owner || (power.panel && power.users);
+    const base =
+      "SELECT h.*,u.username,u.role,r.route,editor.username AS editor FROM rs_heads h JOIN rs_users u ON h.uid=u.id JOIN rs_records r ON r.id=h.current JOIN rs_users editor ON r.uid=editor.id";
+    const visible = (r: any) =>
+      owner ||
+      r.depot === me.depot ||
+      (!r.deleted &&
+        (r.shared === "all" || r.shared.split(",").includes(me.depot)));
+    const info = (r: any) => ({ ...r, ...access(me, r, power) });
+    async function head(id: string) {
+      const row = await one(base + " WHERE h.id=?", id);
+      check(row && visible(row), "Project unavailable", 404);
+      return info(row);
+    }
+    if (path === "health") {
+      let peers: any[] = [];
+      if (b.id) {
+        const h = await head(b.id);
+        if (h.edit && !h.deleted) {
+          await exec(
+            "INSERT OR REPLACE INTO rs_presence VALUES(?,?,?)",
+            h.id,
+            me.id,
+            now,
+          );
+          peers = (
+            await exec(
+              "SELECT username FROM rs_presence JOIN rs_users ON uid=id WHERE project=? AND uid<>? AND seen>?",
+              h.id,
+              me.id,
+              now - 75000,
+            )
+          ).rows;
+        }
+      }
+      return send({ peers });
+    }
+    if (path === "projects") {
+      const stars = new Set(
+        (
+          await exec("SELECT project FROM rs_stars WHERE uid=?", me.id)
+        ).rows.map((r) => r.project),
+      );
+      return send(
+        (await exec(base + " ORDER BY h.updated DESC")).rows
+          .filter(visible)
+          .map((r) => ({ ...info(r), star: stars.has(r.id) }))
+          .filter((r) => !r.deleted || r.remove),
+      );
+    }
+    if (path === "exportLog") {
+      await log(
+        "Exported " + str.parse(b.format),
+        String(b.detail).slice(0, 12000),
+      );
+      return send({});
+    }
+    if (["manage", "versions", "open"].includes(path)) {
+      const h = await head(b.id);
+      check(!h.deleted || h.remove);
+      if (path === "versions") {
+        check(h.edit);
+        return send(
+          (
+            await exec(
+              "SELECT r.id,r.created,u.username FROM rs_versions v JOIN rs_records r ON r.id=v.record JOIN rs_users u ON r.uid=u.id WHERE v.project=? ORDER BY r.created DESC LIMIT 30",
+              h.id,
+            )
+          ).rows,
+        );
+      }
+      if (path === "open") {
+        check(!h.deleted);
+        if (b.version)
+          check(
+            h.edit &&
+              (await one(
+                "SELECT record FROM rs_versions WHERE record=? AND project=?",
+                b.version,
+                h.id,
+              )),
+          );
+        if (!b.preview) await log("Opened", h.name);
+        return send({ head: h, data: await payload(b.version || h.current) });
+      }
+      if (b.action === "star") {
+        await exec(
+          b.value
+            ? "INSERT OR IGNORE INTO rs_stars VALUES(?,?)"
+            : "DELETE FROM rs_stars WHERE project=? AND uid=?",
+          h.id,
+          me.id,
+        );
+        return send({});
+      }
+      let key = "",
+        value: any;
+      switch (b.action) {
+        case "rename":
+          check(h.edit);
+          key = "name";
+          value = str.parse(b.value);
+          break;
+        case "archive":
+        case "restore":
+          check(h.remove);
+          key = "deleted";
+          value = b.action === "archive" ? now : 0;
+          break;
+        case "master":
+          check(h.promote);
+          key = "shared";
+          value = z.string().parse(b.value);
+          check(
+            ["", "local"].includes(value) ||
+              (owner && (value === "all" || value.split(",").every(depot))),
+          );
+          break;
+        default:
+          return send({}, 400);
+      }
+      const changed = await exec(
+        "UPDATE rs_heads SET " +
+          key +
+          "=?,rev=rev+1,updated=? WHERE id=? AND rev=?",
+        value,
+        now,
+        h.id,
+        b.rev,
+      );
+      check(changed.rowsAffected, "Reload the latest version", 409);
+      await log(b.action, h.name);
+      return send({ rev: Number(h.rev) + 1 });
+    }
+    async function payload(id: string) {
+      const count = await one("SELECT parts FROM rs_records WHERE id=?", id);
+      let data = "";
+      for (let i = 0; i < Number(count.parts); i += 6)
+        data += (
+          await exec(
+            "SELECT body FROM rs_parts WHERE record_id=? AND part>=? ORDER BY part LIMIT 6",
+            id,
+            i,
+          )
+        ).rows
+          .map((r) => r.body)
+          .join("");
+      const v = JSON.parse(data);
+      const cache = new Map<string, string>();
+      for (const photo of photos(v.p)) {
+        if (!photo.src.startsWith("image:")) continue;
+        const [_, key, n] = photo.src.split(":");
+        if (!cache.has(key)) {
+          let src = "";
+          for (let i = 0; i < Number(n); i += 6)
+            src += (
+              await exec(
+                "SELECT body FROM rs_parts WHERE record_id=? AND part>=? ORDER BY part LIMIT 6",
+                "asset:" + key,
+                i,
+              )
+            ).rows
+              .map((r) => r.body)
+              .join("");
+          check(hash(src) === key, "Image incomplete", 500);
+          cache.set(key, src);
+        }
+        photo.src = cache.get(key)!;
+      }
+      return v;
+    }
+    function photos(p: any): { src: string }[] {
+      return [p, ...(p.batch || [])].flatMap((t) =>
+        (t.bg || []).flatMap((bg: any) => bg.images || []),
+      );
+    }
+
     if (path === "users") {
-      check(owner);
+      check(staff);
       return send(
         (
           await exec(
-            "SELECT " + fields + " FROM rs_users ORDER BY created DESC",
+            "SELECT " +
+              fields +
+              " FROM rs_users WHERE ?=1 OR (depot=? AND role='user') ORDER BY created DESC",
+            +owner,
+            me.depot,
           )
         ).rows,
       );
     }
     if (path === "change") {
-      check(owner && depot(b.depot));
+      check(staff && depot(b.depot));
+      if (!owner)
+        check(
+          b.depot === me.depot &&
+            b.role === "user" &&
+            b.id !== me.id &&
+            (await one(
+              "SELECT id FROM rs_users WHERE id=? AND role='user' AND depot=?",
+              b.id,
+              me.depot,
+            )),
+        );
       const role = z.enum(["admin", "user"]).parse(b.role),
         status = z.enum(["active", "disabled", "pending"]).parse(b.status);
       await db.batch(
         [
           {
-            sql: "UPDATE rs_users SET status=?,depot=?,role=? WHERE id=? AND role!='owner'",
-            args: [status, b.depot, role, b.id],
+            sql: "UPDATE rs_users SET status=?,depot=?,role=? WHERE id=? AND role!='owner' AND (?=1 OR (role='user' AND depot=?))",
+            args: [status, b.depot, role, b.id, +owner, me.depot],
           },
           {
             sql: "DELETE FROM rs_sessions WHERE uid=? AND uid!=?",
@@ -311,9 +538,22 @@ export async function api(req: Request, env: Env, db: Client) {
       );
       return send({}, 200, cookie("", 0));
     }
+    if (path === "endSessions") {
+      check(owner && b.id !== me.id);
+      await exec("DELETE FROM rs_sessions WHERE uid=?", b.id);
+      await log("Ended sessions", b.id);
+      return send({});
+    }
     if (path === "settings") {
       check(owner);
       const next = config.parse(b.settings);
+      for (const [code, c] of Object.entries(next.contracts || {}))
+        check(
+          next.firms.some((f) => f.id === c.firm) &&
+            next.depots.some((d) => d.code === code),
+          "Remove contract assignment first",
+          400,
+        );
       check(
         !next.google || env.GOOGLE_CLIENT_ID,
         "Set up Google Client ID first",
@@ -350,11 +590,13 @@ export async function api(req: Request, env: Env, db: Client) {
       return send({});
     }
     if (path === "events") {
-      check(owner);
+      check(owner || (power.panel && power.activity));
       return send(
         (
           await exec(
-            "SELECT username,e.depot,action,target,e.created FROM rs_events e JOIN rs_users u ON e.uid=u.id ORDER BY e.id DESC LIMIT 200",
+            "SELECT username,e.depot,action,target,e.created FROM rs_events e JOIN rs_users u ON e.uid=u.id WHERE ?=1 OR e.depot=? ORDER BY e.id DESC LIMIT 500",
+            +owner,
+            me.depot,
           )
         ).rows,
       );
@@ -363,7 +605,7 @@ export async function api(req: Request, env: Env, db: Client) {
       return send(
         (
           await exec(
-            "SELECT r.*,u.username FROM rs_records r JOIN rs_users u ON r.uid=u.id WHERE (?=1 OR r.depot=?) ORDER BY r.created DESC",
+            "SELECT r.*,u.username FROM rs_records r JOIN rs_users u ON r.uid=u.id WHERE r.kind!='version' AND (?=1 OR r.depot=?) ORDER BY r.created DESC",
             +owner,
             me.depot,
           )
@@ -377,25 +619,32 @@ export async function api(req: Request, env: Env, db: Client) {
         me.depot,
       );
       check(record, "Record not found", 404);
-      let data = "";
-      for (let i = 0; i < Number(record.parts); i += 6)
-        data += (
-          await exec(
-            "SELECT body FROM rs_parts WHERE record_id=? AND part>=? ORDER BY part LIMIT 6",
-            b.id,
-            i,
-          )
-        ).rows
-          .map((x) => x.body)
-          .join("");
-      return send(JSON.parse(data));
+      return send(await payload(b.id));
     }
     if (path === "save") {
+      const prior = b.project ? await head(b.project) : null;
+      if (prior) check(prior.edit && !prior.deleted && b.kind === "project");
+      else check(b.source ? power.copy : power.create);
+      if (prior)
+        check(
+          prior.rev === b.rev,
+          "Version conflict. Open latest or make a copy.",
+          409,
+        );
       const project = checked(b.data.p),
-        scope = project.demand?.depot ?? me.depot;
+        scope = prior?.depot ?? project.demand?.depot ?? me.depot;
       check(depot(String(scope)) && (owner || scope === me.depot));
-      const id = rand(),
+      const id =
+          !prior && b.candidate
+            ? hash(String(me.id) + z.uuid().parse(b.candidate))
+            : rand(),
         kind = z.enum(["project", "order"]).parse(b.kind);
+      if (
+        !prior &&
+        b.candidate &&
+        (await one("SELECT id FROM rs_heads WHERE id=?", id))
+      )
+        check(false, "Version conflict. Check Projects before retrying.", 409);
       const cfg = b.data.cfg
         ? checked({
             ...project,
@@ -406,7 +655,7 @@ export async function api(req: Request, env: Env, db: Client) {
             },
           }).printPreset
         : undefined;
-      const data = JSON.stringify({
+      let data = JSON.stringify({
         p: project,
         mode: z.number().int().min(0).max(7).parse(b.data.mode),
         cfg,
@@ -418,6 +667,37 @@ export async function api(req: Request, env: Env, db: Client) {
         "Project exceeds 24 MB. Reduce the photo size.",
         413,
       );
+      const packed = JSON.parse(data);
+      const stored = new Map<string, string>();
+      for (const photo of photos(packed.p)) {
+        const src = photo.src;
+        if (!src.startsWith("data:image/")) continue;
+        if (!stored.has(src)) {
+          const key = hash(src),
+            parts = src.match(/.{1,160000}/gsu)!;
+          if (
+            !(await one(
+              "SELECT part FROM rs_parts WHERE record_id=? AND part=?",
+              "asset:" + key,
+              parts.length - 1,
+            ))
+          ) {
+            for (let i = 0; i < parts.length; i += 6)
+              await db.batch(
+                parts
+                  .slice(i, i + 6)
+                  .map((body, j) => ({
+                    sql: "INSERT OR IGNORE INTO rs_parts VALUES(?,?,?)",
+                    args: ["asset:" + key, i + j, body],
+                  })),
+                "write",
+              );
+          }
+          stored.set(src, "image:" + key + ":" + parts.length);
+        }
+        photo.src = stored.get(src)!;
+      }
+      data = JSON.stringify(packed);
       const chunks = data.match(/.{1,160000}/gsu)!;
       for (let i = 0; i < chunks.length; i += 6)
         await db.batch(
@@ -427,20 +707,66 @@ export async function api(req: Request, env: Env, db: Client) {
           })),
           "write",
         );
-      await exec(
-        "INSERT INTO rs_records VALUES(?,?,?,?,?,?,?,?,?)",
-        id,
-        scope,
-        me.id,
-        kind,
-        str.parse(b.name),
-        String(b.route).slice(0, 4000),
-        now,
-        b.source || null,
-        chunks.length,
-      );
-      await log(kind === "order" ? "Exported PDF" : "Saved project", id);
-      return send({ id });
+
+      const name =
+          prior && prior.name === String(prior.route).slice(0, 240)
+            ? str.parse(String(b.route).slice(0, 240))
+            : str.parse(b.name),
+        pid = prior?.id || id;
+      const ops: any[] = [];
+      if (prior)
+        ops.push({
+          sql: "UPDATE rs_heads SET current=?,updated=?,name=?,rev=rev+1 WHERE id=? AND rev=? AND deleted=0",
+          args: [id, now, name, pid, b.rev],
+        });
+      else if (kind === "project")
+        ops.push({
+          sql: "INSERT INTO rs_heads(id,current,uid,depot,name,updated) VALUES(?,?,?,?,?,?)",
+          args: [id, id, me.id, scope, name, now],
+        });
+      ops.push({
+        sql:
+          "INSERT INTO rs_records SELECT ?,?,?,?,?,?,?,?,?" +
+          (prior ? " WHERE changes()=1" : ""),
+        args: [
+          id,
+          scope,
+          me.id,
+          prior ? "version" : kind,
+          name,
+          String(b.route).slice(0, 4000),
+          now,
+          prior?.id || b.source || null,
+          chunks.length,
+        ],
+      });
+      if (kind === "project")
+        ops.push({
+          sql: "INSERT INTO rs_versions SELECT ?,? WHERE changes()=1",
+          args: [pid, id],
+        });
+      ops.push({
+        sql: "INSERT INTO rs_events(uid,depot,action,target,created) SELECT ?,?,?,?,? WHERE changes()=1",
+        args: [
+          me.id,
+          scope,
+          prior
+            ? "Updated"
+            : kind === "order"
+              ? "Exported PDF"
+              : b.source
+                ? "Copied"
+                : "Created",
+          name,
+          now,
+        ],
+      });
+      const result = await db.batch(ops, "write");
+      if (!result[0].rowsAffected) {
+        await exec("DELETE FROM rs_parts WHERE record_id=?", id);
+        check(false, "Version conflict. Open latest or make a copy.", 409);
+      }
+      return send({ id: pid, name, rev: prior ? Number(prior.rev) + 1 : 1 });
     }
     return send({}, 404);
   } catch (e) {

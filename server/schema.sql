@@ -16,3 +16,12 @@ CREATE TABLE IF NOT EXISTS rs_events(
  id INTEGER PRIMARY KEY, uid TEXT NOT NULL, depot TEXT NOT NULL, action TEXT NOT NULL, target TEXT, created INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS rs_limits(
  ip TEXT PRIMARY KEY, attempts INTEGER NOT NULL, reset INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS rs_initial_directory AS SELECT * FROM rs_settings;
+CREATE TABLE IF NOT EXISTS rs_initial_records AS SELECT * FROM rs_records;
+CREATE TABLE IF NOT EXISTS rs_heads(id TEXT PRIMARY KEY, current TEXT NOT NULL, uid TEXT NOT NULL, depot TEXT NOT NULL, name TEXT NOT NULL, shared TEXT NOT NULL DEFAULT '', deleted INTEGER DEFAULT 0, rev INTEGER DEFAULT 1, updated INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS rs_versions(project TEXT,record TEXT PRIMARY KEY);
+CREATE INDEX IF NOT EXISTS rs_history ON rs_versions(project);
+INSERT OR IGNORE INTO rs_heads(id,current,uid,depot,name,updated) SELECT id,id,uid,depot,name,created FROM rs_records WHERE kind='project' AND source IS NULL;
+INSERT OR IGNORE INTO rs_versions SELECT id,id FROM rs_heads;
+CREATE TABLE IF NOT EXISTS rs_presence(project TEXT,uid TEXT,seen INTEGER,PRIMARY KEY(project,uid));
+CREATE TABLE IF NOT EXISTS rs_stars(project TEXT,uid TEXT,PRIMARY KEY(project,uid));

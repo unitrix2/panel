@@ -10,6 +10,7 @@ function storage(name: string) {
 export let db = storage("PanelNewStudio");
 type Selection = { side: number; part: Part };
 type Store = {
+  locked?: boolean;
   p: Project;
   mode: number;
   sel?: Selection;
@@ -27,6 +28,7 @@ export const useStore = create<Store>((set, get) => ({
   ready: false,
   status: "Opening…",
   update: (next, merge = false) => {
+    if (get().locked) return;
     const { p, undo } = get();
     set({ p: next, undo: merge ? undo : [...undo.slice(-39), p], redo: [] });
   },
@@ -37,6 +39,7 @@ export function patch(change: Partial<Project>, merge = false) {
   state().update({ ...state().p, ...change }, merge);
 }
 export function travel(forward = false) {
+  if (state().locked) return;
   const { undo, redo, p } = state();
   if (forward && redo.length)
     set({

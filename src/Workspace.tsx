@@ -1,3 +1,7 @@
+import { ShieldCheck } from "lucide-react";
+import { Projects, CloudStatus } from "./cloud/Projects";
+import { safe, freshProject, copyProject, sync } from "./cloud/sync";
+import { snapshot } from "./cloud/archive";
 import { CircleUserRound } from "lucide-react";
 import { cloud, account, session } from "./cloud/client";
 import { BulkOrder, OrderSummary } from "./features/demand/OrderSwitch";
@@ -67,7 +71,7 @@ const Calculator = React.lazy(() =>
 );
 export default function Workspace() {
   useDisclosureMotion();
-  const { p, mode, sel, undo, redo, status, ready } = useStore();
+  const { p, mode, sel, undo, redo, status, ready, locked } = useStore();
   const [tab, show] = useState(0),
     [awareness, aw] = useState(false),
     [popup, open] = useState(""),
@@ -180,7 +184,7 @@ export default function Workspace() {
   }, [message]);
   useEffect(() => {
     function keys(e: KeyboardEvent) {
-      if (document.querySelector("dialog[open]")) return;
+      if (document.querySelector("dialog[open],.accountShade")) return;
       if (e.key === "Escape") {
         if (
           document.querySelector(
@@ -246,11 +250,31 @@ export default function Workspace() {
       ))
     )
       return;
+    if (session?.me) {
+      try {
+        await freshProject(blank);
+      } catch (e) {
+        notify(String(e));
+        return;
+      }
+    }
     close();
     if (blank) {
       const routes = structuredClone(p.routes);
       for (const j of p.link ? routes.slice(1) : [routes[0]]) j.fill("");
-      patch({ routes, auto: true, head: ["", ""] });
+      const d = session?.settings.defaults;
+      patch({
+        routes,
+        auto: true,
+        head: ["", ""],
+        ...(d
+          ? {
+              ink: d.ink,
+              border: d.border,
+              bg: p.bg.map((x) => ({ ...x, opacity: d.opacity })),
+            }
+          : {}),
+      });
       switchTo(modes(p.link)[0]);
     } else {
       state().update({
@@ -266,7 +290,11 @@ export default function Workspace() {
   }
   async function duplicate() {
     try {
-      await dbSave();
+      if (session?.me) {
+        if (!session.power.copy) return notify("Copying disabled");
+        await safe();
+        await copyProject(snapshot(p, mode), sync.getState().head?.id);
+      } else await dbSave();
       notify("Project copy saved in Projects");
     } catch {
       notify("Could not save a copy");
@@ -339,11 +367,14 @@ export default function Workspace() {
             <TrainFront />
             {activeRoute[0] || "New train"}
           </span>
-          <small>
-            <CloudCheck />
-            {status}
-          </small>
+          {!session?.me && (
+            <small>
+              <CloudCheck />
+              {status}
+            </small>
+          )}
         </div>
+        {session?.me && <CloudStatus />}
         <span className="grow" />
         <button
           data-tip="Undo"
@@ -464,6 +495,18 @@ export default function Workspace() {
             <CalcIcon />
             Calc
           </button>
+          {session?.power.panel && (
+            <button
+              aria-label="Control Panel"
+              onClick={() => {
+                history.replaceState(null, "", "/admin");
+                window.dispatchEvent(new Event("rail-admin"));
+              }}
+            >
+              <ShieldCheck />
+              Admin
+            </button>
+          )}
           <span className="grow" />
           <button onClick={() => modal("export")}>
             <LayoutGrid />
@@ -492,7 +535,16 @@ export default function Workspace() {
               <RefreshCw />
             </button>
           </div>
-          <div className="tabs trainType" data-linked={p.link}>
+          {locked && (
+            <div className="accountRow">
+              <b>View only</b>
+              <small>Choose quantities and warranty in Export.</small>
+              {session?.power.copy && (
+                <button onClick={duplicate}>Make editable copy</button>
+              )}
+            </div>
+          )}
+          <div inert={locked} className="tabs trainType" data-linked={p.link}>
             {[false, true].map((v) => (
               <button
                 key={String(v)}
@@ -504,7 +556,7 @@ export default function Workspace() {
               </button>
             ))}
           </div>
-          <div className="railContents" key={m + "-" + tab}>
+          <div inert={locked} className="railContents" key={m + "-" + tab}>
             {tab === 0 && (
               <>
                 <Language
@@ -794,7 +846,7 @@ export default function Workspace() {
           )}
         </section>
       </div>
-      {sel && !popup && (
+      {sel && !popup && !locked && (
         <Inspector
           key={m + ":" + sel.side + ":" + sel.part.id}
           only={only}
@@ -823,7 +875,12 @@ export default function Workspace() {
           <Calculator close={exitModal} />
         </React.Suspense>
       )}
-      {popup === "projects" && <Library close={exitModal} />}
+      {popup === "projects" &&
+        (session?.me ? (
+          <Projects close={exitModal} />
+        ) : (
+          <Library close={exitModal} />
+        ))}
       {["export", "preview"].includes(popup) && (
         <ExportCenter
           demand={() => modal("demand")}

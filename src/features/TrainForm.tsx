@@ -1,3 +1,4 @@
+import { Similar } from "../cloud/Similar";
 import { Select } from "../Dialogs";
 import React from "react";
 import { useStore, patch, set } from "../store";
@@ -89,6 +90,7 @@ export function TrainForm() {
             <summary>
               {j ? "Route " + String(j).padStart(2, "0") : "Route & train name"}
             </summary>
+            {mode !== 5 && <Similar numbers={r.slice(0, 2)} />}
             {j > 1 && (
               <div className="connection">
                 <MoveRight /> From {r[3] || "previous station"}

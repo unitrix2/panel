@@ -1,3 +1,5 @@
+import { session, api } from "./cloud/client";
+import { description as cloudDescription } from "./cloud/archive";
 import { OrderSwitch } from "./features/demand/OrderSwitch";
 import { PanelFooter } from "./features/PanelFooter";
 import { withProgress } from "./features/ExportProgress";
@@ -239,15 +241,20 @@ export function Board({
     [editing, edit] = useState(false);
   const description = m === 6 ? title : names[m] + " " + title;
   const save = (png: boolean) =>
-    withProgress(png ? "PNG" : "SVG", (report, signal) =>
-      exportBoard(
+    withProgress(png ? "PNG" : "SVG", async (report, signal) => {
+      await exportBoard(
         ref.current!,
         filenames(p, custom)(description),
         png,
         report,
         signal,
-      ),
-    ).catch(() => notice("Export failed, try SVG"));
+      );
+      if (session?.me)
+        await api("exportLog", {
+          format: png ? "PNG" : "SVG",
+          detail: cloudDescription(p) + " · " + description,
+        }).catch(() => notice("Downloaded. Activity log unavailable."));
+    }).catch(() => notice("Export failed, try SVG"));
   return (
     <article className={view !== undefined ? "previewCard" : ""}>
       <div className="boardTop">

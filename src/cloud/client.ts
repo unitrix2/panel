@@ -1,3 +1,4 @@
+import type { Power, Rules } from "./rights";
 import directory from "../features/demand/defaults.json";
 import { applyDirectory } from "../features/demand/directory";
 export type User = {
@@ -9,11 +10,18 @@ export type User = {
   status: string;
 };
 export type Config = typeof directory & {
+  defaults?: { ink: string; border: number; opacity: number; heading: string };
+  contracts?: Record<
+    string,
+    { firm: string; rate: number; gst: number; expiry?: string }
+  >;
+  rules?: Rules;
   policy: "A" | "B" | "C";
   register: boolean;
   google: boolean;
 };
 export type Session = {
+  power: Record<Power, boolean>;
   me: User | null;
   settings: Config;
   revision: number;

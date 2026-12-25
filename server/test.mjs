@@ -72,6 +72,20 @@ project.demand = {
   ref: "",
   include: true,
 };
+project.bg[0].images = [
+  {
+    src: "data:image/png;base64," + "a".repeat(182000),
+    name: "mock",
+    x: 50,
+    y: 50,
+    zoom: 1,
+    weight: 1,
+    brightness: 100,
+    contrast: 100,
+    saturation: 100,
+    opacity: 100,
+  },
+];
 project.routes[0][7] = "x".repeat(330000);
 const saved = await call("save", {
   name: "test",
@@ -99,5 +113,72 @@ cookie = owner;
 assert.equal((await call("list")).length, 1);
 console.log(
   "PASS setup, registration, session, export policy, cross-depot isolation and chunk roundtrip",
+);
+
+const saveBody = {
+  name: "test",
+  kind: "project",
+  route: "04167",
+  data: { p: project, mode: 1 },
+  project: saved.id,
+  rev: 1,
+};
+await call("save", saveBody);
+await call("save", saveBody, 409);
+assert.equal((await call("projects")).length, 1);
+assert.equal((await call("versions", saved)).length, 2);
+assert.equal(
+  (await call("open", saved)).data.p.bg[0].images[0].src,
+  project.bg[0].images[0].src,
+);
+assert.equal(
+  (
+    await db.execute(
+      "SELECT count(*) AS n FROM rs_parts WHERE record_id LIKE 'asset:%'",
+    )
+  ).rows[0].n,
+  2,
+);
+await call("create", { ...account, username: "junior" });
+const identities = await call("users");
+const junior = identities.find((u) => u.username === "junior");
+await call("change", { ...junior, status: "active" });
+await call("login", { ...account, username: "junior" });
+const token = cookie;
+assert.equal((await call("open", saved)).head.edit, false);
+await call("save", { ...saveBody, rev: 2 }, 403);
+await call("events", {}, 403);
+await call("manage", { ...saved, action: "master", value: "local" }, 403);
+await call("exportLog", { format: "Combined PDF", detail: "panel" });
+const copy = await call("save", {
+  ...saveBody,
+  project: undefined,
+  source: saved.id,
+});
+assert.equal((await call("projects")).length, 2);
+cookie = owner;
+assert.equal((await call("open", copy)).head.edit, true);
+await call("manage", { id: saved.id, rev: 2, action: "master", value: "all" });
+const config = await call("session");
+await call("settings", {
+  revision: config.revision,
+  settings: {
+    ...config.settings,
+    rules: { [junior.id]: { panel: true, activity: true } },
+  },
+});
+cookie = token;
+assert.equal((await call("session")).power.panel, true);
+await call("events");
+await call("users", {}, 403);
+await call("login", { ...account, username: "other" });
+assert.equal((await call("projects")).length, 1);
+await call("save", { ...saveBody, rev: 3 }, 403);
+await call("open", copy, 404);
+await init(db);
+cookie = owner;
+assert.equal((await call("projects")).length, 2);
+console.log(
+  "PASS version conflict, shared master, copy, isolated permissions, activity and repeat migration",
 );
 db.close();

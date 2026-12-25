@@ -1,3 +1,5 @@
+import { api, session } from "../cloud/client";
+import { activate, route, split } from "./demand/orders";
 import {
   archive,
   snapshot,
@@ -9,7 +11,7 @@ import { withProgress } from "./ExportProgress";
 import { Select, Colour, notice } from "../Dialogs";
 import { Filename } from "./Filename";
 import { Proof, defaults, pages, Settings } from "./sheets";
-import { pick } from "./catalog";
+
 import React, { useState } from "react";
 import {
   ArrowUp,
@@ -19,8 +21,8 @@ import {
   Eye,
   SlidersHorizontal,
 } from "lucide-react";
-import { catalog, choice, Pick } from "./catalog";
-import { patch, useStore } from "../store";
+import { catalog, choice } from "./catalog";
+import { useStore } from "../store";
 import { Check } from "../controls";
 import { modes, names } from "../model";
 import { generate, Format } from "./output";
@@ -28,14 +30,28 @@ import { generate, Format } from "./output";
 export function ExportCenter({
   close,
   initial,
+  source,
   demand,
 }: {
   demand: () => void;
+  source?: import("../cloud/archive").Snapshot;
   initial: boolean;
   close: () => void;
 }) {
-  const { p, mode } = useStore(),
-    [format, choose] = useState<Format>(
+  const store = useStore();
+  const { p: original, mode } = source ?? store;
+  const [p, updateCopy] = useState(() => {
+    const me = session?.me;
+    const info = meta(original);
+    const depot = me && me.role !== "owner" ? me.depot : info.depot;
+    const firm =
+      session?.settings.contracts?.[depot]?.firm ??
+      (depot !== info.depot ? session!.settings.firms[0].id : info.firm);
+    return { ...original, demand: { ...info, depot, firm } } as typeof original;
+  });
+  const patch = (change: Partial<typeof p>) =>
+    updateCopy((prev) => ({ ...prev, ...change }));
+  const [format, choose] = useState<Format>(
       (localStorage.getItem("railFormat") as Format) || "Combined PDF",
     ),
     [actual, physical] = useState(p.printPreset?.actual ?? false),
@@ -51,7 +67,6 @@ export function ExportCenter({
     const next = { ...cfg, ...v };
     configure(next);
     patch({ printPreset: { ...next, actual, repeat } });
-    localStorage.setItem("sheetConfig", JSON.stringify(next));
   }
   function move(id: string, d: number) {
     const ids = all.map((i) => i.id);
@@ -143,6 +158,31 @@ export function ExportCenter({
     !zip && entries.length === 1 && (actual || format !== "Combined PDF")
       ? entries[0].label
       : "";
+  const totals = actualItems.reduce(
+    (t, i) => {
+      const [n, w] = split(i.owner, i);
+      t.n += n;
+      t.w += w;
+      t.area += (i.w * i.h * (n + w)) / 92903.04;
+      t.bill += (i.w * i.h * n) / 92903.04;
+      return t;
+    },
+    { n: 0, w: 0, area: 0, bill: 0 },
+  );
+  const contract = session?.settings.contracts?.[d.depot];
+  const estimate = contract?.rate
+    ? " · ₹" +
+      (totals.bill * contract.rate * (1 + contract.gst / 100)).toFixed(2)
+    : "";
+  const stats =
+    "New " +
+    totals.n +
+    " · Warranty " +
+    totals.w +
+    " · " +
+    totals.area.toFixed(2) +
+    " sq ft" +
+    estimate;
   const coaches = actualItems.filter((i) => i.m === 7).length,
     capacity = cfg.coachCols * cfg.coachRows,
     coachPages = sets.reduce(
@@ -165,6 +205,20 @@ export function ExportCenter({
     order.splice(i + d, 0, ...order.splice(i, 1));
     patch({ order });
   }
+  function adjust(i: import("./catalog").Item, changes: any, force = false) {
+    const selection = { ...p.selection };
+    for (const item of all) {
+      if (
+        item.id !== i.id &&
+        !(changes.qty && item.m === i.m && (force || p.linkedQty.includes(i.m)))
+      )
+        continue;
+      const c = { ...choice(p, item.id, item.base), ...changes };
+      if (c.warrantyQty != null) c.warrantyQty = Math.min(c.qty, c.warrantyQty);
+      selection[item.id] = c;
+    }
+    patch({ selection });
+  }
   async function start() {
     working(true);
     try {
@@ -180,7 +234,29 @@ export function ExportCenter({
           progress,
           signal,
         ).then(async () => {
-          if (format === "Combined PDF") {
+          if (session?.me) {
+            try {
+              await api("exportLog", {
+                format,
+                detail: [
+                  trainDescription(p),
+                  d.date,
+                  stats,
+                  d.include && format === "Combined PDF"
+                    ? "Demand included"
+                    : "Boards",
+                  ...actualItems.map(
+                    (i) =>
+                      i.label +
+                      " · New / Warranty " +
+                      split(i.owner, i).join(" / "),
+                  ),
+                ].join("\n"),
+              });
+            } catch {
+              throw Error("Downloaded. Activity log unavailable.");
+            }
+          } else if (format === "Combined PDF") {
             try {
               await archive(
                 custom.trim() || trainDescription(p),
@@ -227,10 +303,20 @@ export function ExportCenter({
             <Proof p={p} docs={proofs} />
           ) : (
             <fieldset disabled={!!busy}>
+              <small>Only for this export · Saved design stays unchanged</small>
               {multi && (
-                <b>
-                  Selection · Train {(p.position ?? 0) + 1} of {batch.length}
-                </b>
+                <Select
+                  value={String(p.position ?? 0)}
+                  onChange={(e) =>
+                    updateCopy(activate(p, batch, +e.target.value))
+                  }
+                >
+                  {batch.map((t, i) => (
+                    <option value={String(i)} key={i}>
+                      Train {i + 1} · {route(t).numbers}
+                    </option>
+                  ))}
+                </Select>
               )}
               <div className="line">
                 {presets.map((t, i) => (
@@ -265,11 +351,7 @@ export function ExportCenter({
                       });
                       if (v) {
                         const i = all.find((i) => i.m === m)!;
-                        pick(
-                          i.id,
-                          { qty: choice(p, i.id, i.base).qty },
-                          i.base,
-                        );
+                        adjust(i, { qty: choice(p, i.id, i.base).qty }, true);
                       }
                     }}
                   />
@@ -292,7 +374,75 @@ export function ExportCenter({
                           <ArrowDown />
                         </button>
                         <span className="grow">{i.label}</span>
-                        <Pick id={i.id} base={i.base} />
+                        {(() => {
+                          const c = choice(p, i.id, i.base),
+                            [n, w] = split(p, i);
+                          return (
+                            <div className="exportQty">
+                              <input
+                                type="checkbox"
+                                aria-label="Include in export"
+                                checked={c.on}
+                                onChange={(e) =>
+                                  adjust(i, { on: e.target.checked })
+                                }
+                              />
+                              <label>
+                                Qty
+                                <input
+                                  type="number"
+                                  aria-label="Quantity"
+                                  min="1"
+                                  max="999"
+                                  value={c.qty}
+                                  onChange={(e) =>
+                                    adjust(i, {
+                                      qty: Math.max(
+                                        1,
+                                        Math.min(
+                                          999,
+                                          Math.trunc(+e.target.value),
+                                        ),
+                                      ),
+                                    })
+                                  }
+                                />
+                              </label>
+                              <button
+                                type="button"
+                                aria-label="Toggle full warranty"
+                                onClick={() =>
+                                  adjust(i, {
+                                    warranty: w !== c.qty,
+                                    warrantyQty: undefined,
+                                  })
+                                }
+                              >
+                                New {n}
+                              </button>
+                              <label>
+                                Warranty
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max={c.qty}
+                                  value={w}
+                                  onChange={(e) =>
+                                    adjust(i, {
+                                      warrantyQty: Math.max(
+                                        0,
+                                        Math.min(
+                                          c.qty,
+                                          Math.trunc(+e.target.value),
+                                        ),
+                                      ),
+                                    })
+                                  }
+                                />
+                              </label>
+                            </div>
+                          );
+                        })()}
                       </div>
                     ))}
                 </div>
@@ -301,6 +451,25 @@ export function ExportCenter({
           )}
           <fieldset disabled={!!busy}>
             <h3>Output</h3>
+            <small>{stats}</small>
+            <label className="line">
+              Date
+              <input
+                value={d.date}
+                onChange={(e) =>
+                  patch({ demand: { ...d, date: e.target.value } })
+                }
+              />
+            </label>
+            <label className="line">
+              Reference
+              <input
+                value={d.ref}
+                onChange={(e) =>
+                  patch({ demand: { ...d, ref: e.target.value } })
+                }
+              />
+            </label>
             <button onClick={demand}>
               Demand letter · {batch.length} train{multi ? "s" : ""}
             </button>
@@ -471,7 +640,21 @@ export function ExportCenter({
                 {selected.map((i) => (
                   <div className="line" key={i.id}>
                     <span className="grow">{i.label}</span>
-                    <Pick id={i.id} base={i.base} />
+                    <input
+                      type="number"
+                      aria-label="Preview quantity"
+                      min={1}
+                      max={999}
+                      value={choice(p, i.id, i.base).qty}
+                      onChange={(e) =>
+                        adjust(i, {
+                          qty: Math.max(
+                            1,
+                            Math.min(999, Math.trunc(+e.target.value)),
+                          ),
+                        })
+                      }
+                    />
                   </div>
                 ))}
               </details>

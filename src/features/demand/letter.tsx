@@ -1,3 +1,4 @@
+import { session } from "../../cloud/client";
 import React from "react";
 import { Project } from "../../model";
 import { Sheet, defaults } from "../sheets";
@@ -30,6 +31,7 @@ export function demandSheet(p: Project): { sheet?: Sheet; error: string } {
     a.length === 1 ? a[0] : a.slice(0, -1).join(", ") + " and " + a.at(-1);
   const description = join(items) + " boards";
   const heading =
+    session?.settings.defaults?.heading ??
     "Demand for Supply and Pasting of Panel and Destination Boards";
   const service = multi
     ? "the trains listed below"
