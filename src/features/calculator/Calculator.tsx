@@ -1,3 +1,4 @@
+import { protectedPdf } from "../../cloud/pdf";
 import { session } from "../../cloud/client";
 import { useStore } from "../../store";
 import { meta } from "../demand/orders";
@@ -69,7 +70,11 @@ async function pdf(pages: string[], filename: string) {
           cv.width = 0;
         }
         signal.throwIfAborted();
-        download(doc.output("blob"), filename);
+        report(0.97, "Applying PDF protection…");
+        download(
+          await protectedPdf(doc.output("blob"), signal, "estimate"),
+          filename,
+        );
       } finally {
         host.remove();
       }

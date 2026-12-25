@@ -25,3 +25,4 @@ INSERT OR IGNORE INTO rs_heads(id,current,uid,depot,name,updated) SELECT id,id,u
 INSERT OR IGNORE INTO rs_versions SELECT id,id FROM rs_heads;
 CREATE TABLE IF NOT EXISTS rs_presence(project TEXT,uid TEXT,seen INTEGER,PRIMARY KEY(project,uid));
 CREATE TABLE IF NOT EXISTS rs_stars(project TEXT,uid TEXT,PRIMARY KEY(project,uid));
+CREATE TABLE IF NOT EXISTS rs_pdf(id INTEGER PRIMARY KEY,secret TEXT NOT NULL);

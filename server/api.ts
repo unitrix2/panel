@@ -1,3 +1,4 @@
+import { protect, seal } from "./pdf";
 import { rights, access } from "../src/cloud/rights";
 import { createClient, type Client } from "@libsql/client/web";
 import {
@@ -24,7 +25,28 @@ function encode(password: string, salt = rand()) {
   );
 }
 const str = z.string().trim().min(1).max(240);
+const picture = z
+  .string()
+  .max(220000)
+  .regex(/^(?:data:image\/png;base64,[a-zA-Z0-9+/=]+)?$/);
 const config = z.object({
+  branding: z
+    .object({
+      accent: z.string().regex(/^#[a-f0-9]{6}$/i),
+      theme: z.enum(["light", "dark", "system"]),
+      force: z.boolean(),
+    })
+    .optional(),
+  letter: z
+    .object({
+      logo: picture,
+      signature: picture,
+      logoSize: z.number().min(8).max(40),
+      signSize: z.number().min(10).max(50),
+      align: z.enum(["left", "center", "right"]),
+      enclosure: z.boolean(),
+    })
+    .optional(),
   defaults: z
     .object({
       ink: z.string().regex(/^#[a-f0-9]{6}$/i),
@@ -92,6 +114,8 @@ function check(ok: unknown, msg = "Access denied", status = 403): asserts ok {
 type Env = {
   TURSO_DATABASE_URL: string;
   TURSO_AUTH_TOKEN: string;
+  PDF_INITIAL?: string;
+  PDF_KEY?: string;
   SETUP_KEY: string;
   GOOGLE_CLIENT_ID?: string;
 };
@@ -123,9 +147,10 @@ export async function api(req: Request, env: Env, db: Client) {
     check(
       req.method === "POST" &&
         req.headers.get("origin") === url.origin &&
-        req.headers.get("content-type") === "application/json",
+        req.headers.get("content-type") ===
+          (path === "protect" ? "application/pdf" : "application/json"),
     );
-    const b: any = await req.json();
+    const b: any = path === "protect" ? {} : await req.json();
     const exec = (sql: string, ...args: any[]) => db.execute({ sql, args });
     const one = async (sql: string, ...args: any[]) =>
       (await exec(sql, ...args)).rows[0];
@@ -168,6 +193,12 @@ export async function api(req: Request, env: Env, db: Client) {
         power: rights(me, settings.rules),
         settings: {
           ...settings,
+          letter: settings.letter
+            ? {
+                ...settings.letter,
+                signature: owner ? settings.letter.signature : "",
+              }
+            : undefined,
           rules: owner ? settings.rules : undefined,
           contracts: owner
             ? settings.contracts
@@ -290,7 +321,58 @@ export async function api(req: Request, env: Env, db: Client) {
       );
       return send({ ok: true }, 200, cookie(token));
     }
+    const allowedFormat = (kind: string) => {
+      check(me || settings.policy === "C", "Sign in to export", 401);
+      check(
+        ["png", "svg", "json", "pdf", "estimate", "letter"].includes(kind) &&
+          (!me || rights(me, settings.rules)[kind as "pdf"]),
+        "Export disabled by administrator",
+        403,
+      );
+    };
+    if (path === "pdfPassword") {
+      check(owner);
+      const pw = z
+        .string()
+        .min(4)
+        .refine((x) => x.trim().length >= 4 && Buffer.byteLength(x) <= 127)
+        .parse(b.password);
+      const encrypted = seal(pw, env);
+      await exec("INSERT OR REPLACE INTO rs_pdf VALUES(1,?)", encrypted);
+      await log("Changed PDF permissions password", "PDF Security");
+      return send({ ok: true });
+    }
+    if (path === "protect") {
+      const kind = url.searchParams.get("kind") || "pdf";
+      check(["pdf", "estimate", "letter", "combined"].includes(kind));
+      allowedFormat(kind === "combined" ? "pdf" : kind);
+      if (kind === "combined") allowedFormat("letter");
+      check(
+        Number(req.headers.get("content-length")) > 0 &&
+          Number(req.headers.get("content-length")) <= 20000000,
+        "PDF too large. Export fewer boards at once.",
+        413,
+      );
+      const key =
+        "pdf:" +
+        hash(String(me?.id || req.headers.get("cf-connecting-ip") || "guest"));
+      const count = await one(
+        "INSERT INTO rs_limits VALUES(?,1,?) ON CONFLICT(ip) DO UPDATE SET attempts=CASE WHEN reset<? THEN 1 ELSE attempts+1 END, reset=CASE WHEN reset<? THEN excluded.reset ELSE reset END RETURNING attempts",
+        key,
+        now + 60000,
+        now,
+        now,
+      );
+      check(
+        Number(count.attempts) <= (me ? 100 : 30),
+        "Too many PDF exports. Retry in a minute.",
+        429,
+      );
+      const row = await one("SELECT secret FROM rs_pdf WHERE id=1");
+      return await protect(req, row ? String(row.secret) : undefined, env);
+    }
     if (path === "permit") {
+      if (b.kind) allowedFormat(b.kind);
       check(me || settings.policy === "C", "Sign in to export", 401);
       return send({ ok: true });
     }
@@ -684,12 +766,10 @@ export async function api(req: Request, env: Env, db: Client) {
           ) {
             for (let i = 0; i < parts.length; i += 6)
               await db.batch(
-                parts
-                  .slice(i, i + 6)
-                  .map((body, j) => ({
-                    sql: "INSERT OR IGNORE INTO rs_parts VALUES(?,?,?)",
-                    args: ["asset:" + key, i + j, body],
-                  })),
+                parts.slice(i, i + 6).map((body, j) => ({
+                  sql: "INSERT OR IGNORE INTO rs_parts VALUES(?,?,?)",
+                  args: ["asset:" + key, i + j, body],
+                })),
                 "write",
               );
           }
@@ -773,7 +853,7 @@ export async function api(req: Request, env: Env, db: Client) {
     if (e instanceof Response) return e;
     if (e instanceof z.ZodError)
       return send(
-        { error: "Check the fields. Passwords require 12–128 characters." },
+        { error: "Check the fields and password requirements." },
         400,
       );
     return send(

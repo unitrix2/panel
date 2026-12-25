@@ -1,3 +1,4 @@
+import { canExport, checkExport } from "./cloud/pdf";
 import { freshProject, safe, copyProject } from "./cloud/sync";
 import { Repeat } from "./cloud/Repeat";
 import { allowed, session } from "./cloud/client";
@@ -99,15 +100,21 @@ export function Library({ close }: { close: () => void }) {
             </div>
             <div className="line">
               <button
-                onClick={() =>
-                  allowed() &&
-                  download(
-                    new Blob([JSON.stringify({ p, mode })], {
-                      type: "application/json",
-                    }),
-                    "Rail-Studio.json",
-                  )
-                }
+                disabled={!canExport("json")}
+                onClick={async () => {
+                  if (!allowed()) return;
+                  try {
+                    await checkExport("json");
+                    download(
+                      new Blob([JSON.stringify({ p, mode })], {
+                        type: "application/json",
+                      }),
+                      "Rail-Studio.json",
+                    );
+                  } catch (e) {
+                    notice(String(e));
+                  }
+                }}
               >
                 Download JSON
               </button>

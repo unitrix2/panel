@@ -71,6 +71,10 @@ const Calculator = React.lazy(() =>
 );
 export default function Workspace() {
   useDisclosureMotion();
+  const brand = session?.settings.branding,
+    changed =
+      brand && localStorage.getItem("studioDefaults") !== JSON.stringify(brand);
+  const globalStyle = brand && (brand.force || changed);
   const { p, mode, sel, undo, redo, status, ready, locked } = useStore();
   const [tab, show] = useState(0),
     [awareness, aw] = useState(false),
@@ -80,12 +84,20 @@ export default function Workspace() {
     [focus, expand] = useState(false),
     [selected, filter] = useState(false),
     [side, view] = useState(-1),
-    [night, dark] = useState(localStorage.getItem("railTheme") === "dark"),
+    [night, dark] = useState(
+      globalStyle
+        ? brand!.theme === "dark" ||
+            (brand!.theme === "system" &&
+              matchMedia("(prefers-color-scheme: dark)").matches)
+        : localStorage.getItem("railTheme") === "dark",
+    ),
     [accent, paint] = useState(
-      localStorage.getItem("studioAccent") ||
-        (localStorage.getItem("accent") !== "#e75234" &&
-          localStorage.getItem("accent")) ||
-        "#5546df",
+      globalStyle
+        ? brand!.accent
+        : localStorage.getItem("studioAccent") ||
+            (localStorage.getItem("accent") !== "#e75234" &&
+              localStorage.getItem("accent")) ||
+            "#5546df",
     ),
     [message, notify] = useState("");
   const index = modes(p.link).indexOf(mode),
@@ -172,6 +184,7 @@ export default function Workspace() {
   useEffect(() => {
     document.documentElement.style.setProperty("--accent", accent);
     localStorage.setItem("studioAccent", accent);
+    if (brand) localStorage.setItem("studioDefaults", JSON.stringify(brand));
   }, [accent]);
   useEffect(() => {
     if (!sel || sel.part.kind !== "background") toggle(false);
@@ -377,29 +390,6 @@ export default function Workspace() {
         {session?.me && <CloudStatus />}
         <span className="grow" />
         <button
-          data-tip="Undo"
-          aria-label="Undo"
-          disabled={!undo.length}
-          onClick={() => travel()}
-        >
-          <Undo2 />
-        </button>
-        <button
-          data-tip="Redo"
-          aria-label="Redo"
-          disabled={!redo.length}
-          onClick={() => travel(true)}
-        >
-          <Redo2 />
-        </button>
-        <button
-          data-tip="Change theme"
-          aria-label="Change theme"
-          onClick={() => dark(!night)}
-        >
-          {night ? <Sun /> : <Moon />}
-        </button>
-        <button
           data-tip="New train"
           aria-label="New train"
           onClick={() => reset(true)}
@@ -419,12 +409,7 @@ export default function Workspace() {
             <span>Cloud</span>
           </a>
         )}
-        {cloud && (
-          <button aria-label="Account" onClick={account}>
-            <CircleUserRound />
-            <span>{session?.me?.username ?? "Sign in"}</span>
-          </button>
-        )}
+
         <button
           data-tip="Projects"
           aria-label="Projects"
@@ -433,6 +418,24 @@ export default function Workspace() {
           <FolderOpen />
           <span>Projects</span>
         </button>
+
+        <button
+          data-tip="Undo"
+          aria-label="Undo"
+          disabled={!undo.length}
+          onClick={() => travel()}
+        >
+          <Undo2 />
+        </button>
+        <button
+          data-tip="Redo"
+          aria-label="Redo"
+          disabled={!redo.length}
+          onClick={() => travel(true)}
+        >
+          <Redo2 />
+        </button>
+
         <button
           data-tip="Print preview"
           aria-label="Print preview"
@@ -445,26 +448,47 @@ export default function Workspace() {
           <Download />
           Export <b>{on.length}</b>
         </button>
+
+        <button
+          data-tip="Change theme"
+          disabled={brand?.force}
+          aria-label="Change theme"
+          onClick={() => dark(!night)}
+        >
+          {night ? <Sun /> : <Moon />}
+        </button>
+
+        {cloud && (
+          <button aria-label="Account" onClick={account}>
+            <CircleUserRound />
+            <span>{session?.me?.username ?? "Sign in"}</span>
+          </button>
+        )}
       </header>
       <div className="shell">
-        <div className="dock" style={{ "--tool": tab } as React.CSSProperties}>
-          {[TrainFront, SlidersHorizontal, Layers3].map((I, i) => (
-            <button
-              key={i}
-              className={tab === i ? "picked" : ""}
-              onClick={() => {
-                show(i);
-                expand(false);
-                if (innerWidth < 801)
-                  document
-                    .querySelector(".rail")
-                    ?.scrollIntoView({ behavior: "smooth" });
-              }}
-            >
-              <I />
-              {nav[i]}
-            </button>
-          ))}
+        <div
+          className="dock"
+          style={{ "--tool": tab === 2 ? 1 : 0 } as React.CSSProperties}
+        >
+          {[TrainFront, SlidersHorizontal, Layers3].map((I, i) =>
+            i === 1 ? null : (
+              <button
+                key={i}
+                className={tab === i ? "picked" : ""}
+                onClick={() => {
+                  show(i);
+                  expand(false);
+                  if (innerWidth < 801)
+                    document
+                      .querySelector(".rail")
+                      ?.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
+                <I />
+                {nav[i]}
+              </button>
+            ),
+          )}
           <button
             onClick={() => {
               if (m === 7) {
@@ -495,6 +519,11 @@ export default function Workspace() {
             <CalcIcon />
             Calc
           </button>
+          <span className="grow" />
+          <button onClick={() => modal("export")}>
+            <LayoutGrid />
+            Boards
+          </button>
           {session?.power.panel && (
             <button
               aria-label="Control Panel"
@@ -507,11 +536,6 @@ export default function Workspace() {
               Admin
             </button>
           )}
-          <span className="grow" />
-          <button onClick={() => modal("export")}>
-            <LayoutGrid />
-            Boards
-          </button>
         </div>
         <section className="rail">
           <div className="line">
@@ -569,8 +593,9 @@ export default function Workspace() {
                 <TrainForm />
               </>
             )}
-            {tab === 1 && (
-              <>
+            {tab === 0 && (
+              <details>
+                <summary>Project design</summary>
                 <h3>
                   <Palette /> Accent
                 </h3>
@@ -582,6 +607,7 @@ export default function Workspace() {
                         aria-label={c}
                         className="swatch"
                         style={{ background: c }}
+                        disabled={brand?.force}
                         onClick={() => paint(c)}
                       >
                         {accent === c && <CheckCircle2 />}
@@ -639,7 +665,7 @@ export default function Workspace() {
                     </button>
                   </>
                 )}
-              </>
+              </details>
             )}
             {tab === 2 &&
               (m === 7 ? (

@@ -377,3 +377,45 @@
 .cloudMenu {
   line-height: 1.45;
 }
+
+.brandFlex {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) 1fr;
+  gap: 20px;
+}
+.brandFlex > section {
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+.brandFlex svg {
+  background: white;
+}
+.adminScreen .accountBox > .line:nth-child(2) button {
+  flex-shrink: 0;
+}
+@media (max-width: 850px) {
+  .brandFlex {
+    grid-template-columns: 1fr;
+  }
+  .brandFlex > section {
+    position: static;
+  }
+}
+
+.adminScreen form:has(.brandFlex) > .primary {
+  position: static;
+}
+.brandFlex input[type="file"]::file-selector-button {
+  border: none;
+  border-radius: 9px;
+  padding: 9px 12px;
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  margin-right: 12px;
+}
+.brandFlex input[type="file"] {
+  padding: 2px;
+}

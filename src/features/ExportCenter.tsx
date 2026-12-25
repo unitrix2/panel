@@ -1,3 +1,6 @@
+import { canExport } from "../cloud/pdf";
+import { cloud } from "../cloud/client";
+import { ShieldCheck } from "lucide-react";
 import { api, session } from "../cloud/client";
 import { activate, route, split } from "./demand/orders";
 import {
@@ -51,8 +54,14 @@ export function ExportCenter({
   });
   const patch = (change: Partial<typeof p>) =>
     updateCopy((prev) => ({ ...prev, ...change }));
+  const formats = (
+    ["Combined PDF", "Separate PDFs", "PNG", "SVG"] as Format[]
+  ).filter((f) => canExport(f === "PNG" ? "png" : f === "SVG" ? "svg" : "pdf"));
+  const [signed, sign] = useState(false);
   const [format, choose] = useState<Format>(
-      (localStorage.getItem("railFormat") as Format) || "Combined PDF",
+      formats.find((t) => t === localStorage.getItem("railFormat")) ??
+        formats[0] ??
+        "Combined PDF",
     ),
     [actual, physical] = useState(p.printPreset?.actual ?? false),
     [repeat, copies] = useState(p.printPreset?.repeat ?? false),
@@ -105,9 +114,9 @@ export function ExportCenter({
   const batch = trains(p),
     multi = batch.length > 1,
     d = meta(p);
-  const include = format === "Combined PDF" && d.include;
+  const include = format === "Combined PDF" && d.include && canExport("letter");
   const { sheet, error } = include
-    ? demandSheet(p)
+    ? demandSheet(p, signed)
     : { sheet: undefined, error: "" };
   const cover = sheet ? [sheet] : [];
   const sets = batch.map((owner, k) => {
@@ -242,9 +251,7 @@ export function ExportCenter({
                   trainDescription(p),
                   d.date,
                   stats,
-                  d.include && format === "Combined PDF"
-                    ? "Demand included"
-                    : "Boards",
+                  include ? "Demand included" : "Boards",
                   ...actualItems.map(
                     (i) =>
                       i.label +
@@ -479,7 +486,16 @@ export function ExportCenter({
                 export together.
               </small>
             )}
-            {format === "Combined PDF" && (
+            {include &&
+              session?.me?.role === "owner" &&
+              session.settings.letter?.signature && (
+                <Check
+                  label="Include signature on this letter"
+                  value={signed}
+                  on={sign}
+                />
+              )}
+            {format === "Combined PDF" && canExport("letter") && (
               <Check
                 label="Include demand letter"
                 value={d.include}
@@ -491,10 +507,17 @@ export function ExportCenter({
               value={format}
               onChange={(e) => choose(e.target.value as Format)}
             >
-              {["Combined PDF", "Separate PDFs", "PNG", "SVG"].map((t) => (
+              {formats.map((t) => (
                 <option key={t}>{t}</option>
               ))}
             </Select>
+            {cloud && format.includes("PDF") && (
+              <small className="line">
+                <ShieldCheck />
+                Protected PDF · Printing allowed
+              </small>
+            )}
+            {!formats.length && <small>Export disabled by administrator</small>}
             {!!entries.length && (
               <Filename
                 p={p}
@@ -667,7 +690,7 @@ export function ExportCenter({
           </b>
           <span className="grow" />
           <button
-            disabled={busy || !pieces || !!error}
+            disabled={busy || !pieces || !!error || !formats.length}
             className="primary"
             onClick={start}
           >

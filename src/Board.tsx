@@ -1,3 +1,4 @@
+import { canExport, checkExport } from "./cloud/pdf";
 import { session, api } from "./cloud/client";
 import { description as cloudDescription } from "./cloud/archive";
 import { OrderSwitch } from "./features/demand/OrderSwitch";
@@ -242,6 +243,7 @@ export function Board({
   const description = m === 6 ? title : names[m] + " " + title;
   const save = (png: boolean) =>
     withProgress(png ? "PNG" : "SVG", async (report, signal) => {
+      await checkExport(png ? "png" : "svg");
       await exportBoard(
         ref.current!,
         filenames(p, custom)(description),
@@ -254,7 +256,7 @@ export function Board({
           format: png ? "PNG" : "SVG",
           detail: cloudDescription(p) + " · " + description,
         }).catch(() => notice("Downloaded. Activity log unavailable."));
-    }).catch(() => notice("Export failed, try SVG"));
+    }).catch(() => notice("Export failed. Check permissions and connection."));
   return (
     <article className={view !== undefined ? "previewCard" : ""}>
       <div className="boardTop">
@@ -276,10 +278,13 @@ export function Board({
         <button onClick={() => set({ sel: { part: parts[0], side } })}>
           <ImagePlus /> Photos{bg.images.length ? " · " + bg.images.length : ""}
         </button>
-        <button disabled={busy} onClick={() => save(false)}>
+        <button
+          disabled={busy || !canExport("svg")}
+          onClick={() => save(false)}
+        >
           SVG
         </button>
-        <button disabled={busy} onClick={() => save(true)}>
+        <button disabled={busy || !canExport("png")} onClick={() => save(true)}>
           <Download /> PNG
         </button>
       </div>

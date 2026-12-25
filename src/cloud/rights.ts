@@ -1,4 +1,10 @@
 export const permissions = {
+  pdf: "Board PDF export",
+  letter: "Demand letter PDF",
+  estimate: "Calculator PDF",
+  png: "PNG download",
+  svg: "SVG download",
+  json: "Project JSON download",
   panel: "Open Control Panel",
   activity: "View depot activity",
   users: "Manage depot users",
@@ -14,6 +20,12 @@ export type Power = keyof typeof permissions;
 export type Rules = Record<string, Partial<Record<Power, boolean>>>;
 export function rights(me: any, rules: Rules = {}) {
   const initial: Partial<Record<Power, boolean>> = {
+    pdf: true,
+    letter: true,
+    estimate: true,
+    png: true,
+    svg: true,
+    json: true,
     same: true,
     junior: true,
     create: true,

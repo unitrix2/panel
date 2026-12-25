@@ -5,7 +5,11 @@ import { Sheet, defaults } from "../sheets";
 import { meta, summary, validDate } from "./orders";
 import { firms, depots, emblem } from "./directory";
 const ctx = document.createElement("canvas").getContext("2d")!;
-export function demandSheet(p: Project): { sheet?: Sheet; error: string } {
+export function demandSheet(
+  p: Project,
+  signed = false,
+  prefs = session?.settings.letter,
+): { sheet?: Sheet; error: string } {
   const d = meta(p),
     f = firms.find((x) => x.id === d.firm),
     depot = depots.find((x) => x.code === d.depot);
@@ -164,12 +168,19 @@ export function demandSheet(p: Project): { sheet?: Sheet; error: string } {
       });
       y += gap;
     }
-    const logo = 62 + 26 * compact;
+    const mm = 794 / 210,
+      logo = prefs ? prefs.logoSize * mm : 62 + 26 * compact;
     nodes.push(
       <image
         key="logo"
-        href={emblem}
-        x={397 - logo / 2}
+        href={prefs?.logo || emblem}
+        x={
+          prefs?.align === "left"
+            ? L
+            : prefs?.align === "right"
+              ? R - logo
+              : 397 - logo / 2
+        }
         y={y}
         width={logo}
         height={logo}
@@ -260,9 +271,29 @@ export function demandSheet(p: Project): { sheet?: Sheet; error: string } {
     );
     y += gap;
     paragraph("This may kindly be treated as urgent.", true);
-    if (y + 72 + 2 * lh > 1080) continue;
-    text(depot.sign_title, R, 1068 - lh, font, true, "end");
-    text(depot.sign_zone, R, 1068, font, true, "end");
+    if (prefs?.enclosure !== false) {
+      y += gap / 2;
+      paragraph("Encl.: Sample designs of the required boards.");
+    }
+    const top = y + 20 * mm;
+    if (top + 2 * lh > 1080) continue;
+    if (signed && prefs?.signature && session?.me?.role === "owner") {
+      const w = prefs.signSize * mm,
+        h = 16 * mm;
+      nodes.push(
+        <image
+          key="sig"
+          href={prefs.signature}
+          x={R - w}
+          y={top - h - 3}
+          width={w}
+          height={h}
+          preserveAspectRatio="xMaxYMax meet"
+        />,
+      );
+    }
+    text(depot.sign_title, R, top + font, font, true, "end");
+    text(depot.sign_zone, R, top + font + lh, font, true, "end");
     const letter = (
       <g
         fontFamily="Arial, sans-serif"

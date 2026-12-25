@@ -1,3 +1,4 @@
+import { checkExport, protectedPdf } from "../cloud/pdf";
 import type { Report } from "./ExportProgress";
 import {
   artView,
@@ -29,6 +30,8 @@ export async function generate(
   progress: Report,
   signal: AbortSignal,
 ) {
+  if (format === "PNG" || format === "SVG")
+    await checkExport(format === "PNG" ? "png" : "svg");
   const name = filenames(primary, custom);
   progress(0.03, "Loading fonts and export tools…");
   await document.fonts.ready;
@@ -166,7 +169,12 @@ export async function generate(
         await new Promise((r) => setTimeout(r, 5));
       }
       if (pdf && format === "Separate PDFs") {
-        files[base + ".pdf"] = new Uint8Array(pdf.output("arraybuffer"));
+        progress((0.95 * done) / total, "Applying PDF protection…");
+        files[base + ".pdf"] = new Uint8Array(
+          await (
+            await protectedPdf(pdf.output("blob"), signal, "pdf")
+          ).arrayBuffer(),
+        );
         pdf = undefined;
       }
     }
@@ -181,8 +189,18 @@ export async function generate(
     );
     await new Promise((r) => setTimeout(r, 30));
     signal.throwIfAborted();
-    if (pdf) download(pdf.output("blob"), folder + ".pdf");
-    else {
+    if (pdf) {
+      progress(0.97, "Applying PDF protection…");
+      const kind = items.some((i) => i.id.endsWith("demand-letter"))
+        ? items.length === 1
+          ? "letter"
+          : "combined"
+        : "pdf";
+      download(
+        await protectedPdf(pdf.output("blob"), signal, kind),
+        folder + ".pdf",
+      );
+    } else {
       const keys = Object.keys(files);
       if (keys.length === 1)
         download(new Blob([new Uint8Array(files[keys[0]])]), keys[0]);

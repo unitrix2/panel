@@ -10,6 +10,19 @@ export type User = {
   status: string;
 };
 export type Config = typeof directory & {
+  branding?: {
+    accent: string;
+    theme: "light" | "dark" | "system";
+    force: boolean;
+  };
+  letter?: {
+    logo: string;
+    signature: string;
+    logoSize: number;
+    signSize: number;
+    align: "left" | "center" | "right";
+    enclosure: boolean;
+  };
   defaults?: { ink: string; border: number; opacity: number; heading: string };
   contracts?: Record<
     string,

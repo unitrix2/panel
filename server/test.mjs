@@ -16,7 +16,11 @@ await build({
 const { api, init } = await import("../.wrangler/test.mjs");
 const db = createClient({ url: "file::memory:" });
 await init(db);
-const env = { SETUP_KEY: randomUUID() };
+const env = {
+  SETUP_KEY: randomUUID(),
+  PDF_KEY: randomUUID().replaceAll("-", "").repeat(2),
+  PDF_INITIAL: randomUUID(),
+};
 const origin = "http://127.0.0.1:8787";
 let cookie = "";
 async function call(action, b = {}, status = 200) {
@@ -49,11 +53,58 @@ await call("setup", { ...account, temporary: "1234", key: "wrong" }, 403);
 await call("setup", { ...account, temporary: "1234", key: env.SETUP_KEY });
 await call("login", account);
 const owner = cookie;
+const { jsPDF } = await import("jspdf");
+const doc = new jsPDF();
+doc.text("RailStudio", 10, 10);
+const bytes = doc.output("arraybuffer");
+async function lock() {
+  const res = await api(
+    new Request(origin + "/api/protect?kind=pdf", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Length": String(bytes.byteLength),
+        origin,
+        cookie,
+      },
+      body: bytes,
+    }),
+    env,
+    db,
+  );
+  assert.equal(res.status, 200);
+  const pdf = Buffer.from(await res.arrayBuffer());
+  assert.ok(pdf.includes(Buffer.from("/Encrypt")));
+  return pdf;
+}
+await lock();
+const secret = randomUUID();
+await call("pdfPassword", { password: secret });
+assert.ok(!JSON.stringify(await call("session")).includes(secret));
+assert.notEqual(
+  (await db.execute("SELECT secret FROM rs_pdf")).rows[0].secret,
+  secret,
+);
+await lock();
+console.log("PASS protected PDF and permission password rotation");
+
 await call("create", { ...account, username: "other", depot: "JHS" });
 const data = await call("session");
 await call("settings", {
   revision: 1,
-  settings: { ...data.settings, policy: "B", register: true },
+  settings: {
+    ...data.settings,
+    policy: "B",
+    register: true,
+    letter: {
+      logo: "",
+      signature: "data:image/png;base64,AAAA",
+      logoSize: 20,
+      signSize: 32,
+      align: "center",
+      enclosure: true,
+    },
+  },
 });
 await build({
   entryPoints: ["src/model.ts"],
@@ -145,6 +196,8 @@ const junior = identities.find((u) => u.username === "junior");
 await call("change", { ...junior, status: "active" });
 await call("login", { ...account, username: "junior" });
 const token = cookie;
+assert.equal((await call("session")).settings.letter.signature, "");
+await call("pdfPassword", { password: randomUUID() }, 403);
 assert.equal((await call("open", saved)).head.edit, false);
 await call("save", { ...saveBody, rev: 2 }, 403);
 await call("events", {}, 403);

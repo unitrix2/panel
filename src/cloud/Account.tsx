@@ -1,3 +1,5 @@
+import { LetterSettings, Appearance, PasswordSettings } from "./Brand";
+import { Palette, FileText, LockKeyhole } from "lucide-react";
 import {
   Gauge,
   Users,
@@ -184,7 +186,10 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
     Users,
     Create: UserPlus,
     Permissions: ShieldCheck,
-    Defaults: Settings2,
+    "Design settings": Settings2,
+    Appearance: Palette,
+    "Demand letter": FileText,
+    "PDF Security": LockKeyhole,
     Access: KeyRound,
     Firms: Building2,
     Depots: MapPin,
@@ -203,7 +208,10 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
             ? [
                 "Create",
                 "Permissions",
-                "Defaults",
+                "Design settings",
+                "Appearance",
+                "Demand letter",
+                "PDF Security",
                 "Access",
                 "Firms",
                 "Depots",
@@ -234,6 +242,7 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
   const group = tab === "Firms" ? "firms" : "depots";
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     if (me) {
       try {
         await safe();
@@ -242,8 +251,18 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
         return;
       }
     }
-    const body = Object.fromEntries(new FormData(e.currentTarget));
+    const body = Object.fromEntries(new FormData(form));
     await run(async () => {
+      if (tab === "PDF Security") {
+        if (body.pdfSecret !== body.confirmation)
+          throw Error("Passwords do not match.");
+        if (new TextEncoder().encode(String(body.pdfSecret)).length > 127)
+          throw Error("Use at most 127 UTF-8 bytes.");
+        await api("pdfPassword", { password: body.pdfSecret });
+        form.reset();
+        notify("PDF password updated. Applies to future downloads.");
+        return;
+      }
       if (tab === "Setup" && body.temporary !== "1234")
         throw Error("Check the temporary password.");
       if (
@@ -446,7 +465,13 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
           ))
         ) : (
           <form key={tab} onSubmit={submit}>
-            {tab === "Defaults" ? (
+            {tab === "PDF Security" ? (
+              <PasswordSettings />
+            ) : tab === "Appearance" ? (
+              <Appearance cfg={cfg} configure={configure} />
+            ) : tab === "Demand letter" ? (
+              <LetterSettings cfg={cfg} configure={configure} />
+            ) : tab === "Design settings" ? (
               <Defaults {...{ cfg, configure, users }} />
             ) : tab === "Permissions" ? (
               <Permissions {...{ cfg, configure, users }} />
@@ -607,7 +632,7 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
                 <label>
                   {tab === "Sign in"
                     ? "Password"
-                    : "New password · 12+ characters"}
+                    : "New password · 4+ characters"}
                   <input
                     name="password"
                     required
@@ -615,7 +640,7 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
                       tab === "Sign in" ? "current-password" : "new-password"
                     }
                     type="password"
-                    minLength={tab === "Sign in" ? 1 : 12}
+                    minLength={tab === "Sign in" ? 1 : 4}
                   />
                 </label>
                 {tab !== "Profile" &&

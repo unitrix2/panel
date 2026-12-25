@@ -1,3 +1,4 @@
+import { canExport } from "../../cloud/pdf";
 import { session, api } from "../../cloud/client";
 import React, { useState } from "react";
 import { X, Plus, Download, Trash2, TrainFront } from "lucide-react";
@@ -29,7 +30,8 @@ export function Demand({
   const edit = (v: Partial<Meta>) => patch({ demand: { ...d, ...v } });
   const [busy, setBusy] = useState(false);
   const f = firms.find((f) => f.id === d.firm) ?? firms[0];
-  const { sheet, error } = demandSheet(p);
+  const [signed, sign] = useState(false);
+  const { sheet, error } = demandSheet(p, signed);
 
   const rows = summary(p).rows;
   async function save() {
@@ -209,6 +211,14 @@ export function Demand({
               value={d.include}
               on={(include) => edit({ include })}
             />
+            {session?.me?.role === "owner" &&
+              session.settings.letter?.signature && (
+                <Check
+                  label="Include signature on this letter"
+                  value={signed}
+                  on={sign}
+                />
+              )}
             <h3>Combined totals · New / Warranty</h3>
             {rows.map((r) => (
               <div className="line" key={r.name}>
@@ -228,7 +238,10 @@ export function Demand({
           )}
         </div>
         <div className="line">
-          <button disabled={busy || !sheet} onClick={save}>
+          <button
+            disabled={busy || !sheet || !canExport("letter")}
+            onClick={save}
+          >
             <Download />
             Letter PDF
           </button>
