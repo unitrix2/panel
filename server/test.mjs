@@ -53,6 +53,31 @@ await call("setup", { ...account, temporary: "1234", key: "wrong" }, 403);
 await call("setup", { ...account, temporary: "1234", key: env.SETUP_KEY });
 await call("login", account);
 const owner = cookie;
+const { pbkdf2Sync } = await import("node:crypto");
+const localPass = randomUUID();
+const unique = {
+  username: "unique",
+  email: "unique@example.test",
+  depot: "CNB",
+  password: pbkdf2Sync(
+    localPass,
+    "RailStudio:v1:unique",
+    600000,
+    32,
+    "sha256",
+  ).toString("hex"),
+};
+await call("create", unique);
+await call("login", {
+  username: unique.email.toUpperCase(),
+  password: localPass,
+});
+assert.equal((await call("session")).me.username, "unique");
+await call("login", { username: unique.email, password: "wrong" }, 401);
+cookie = owner;
+await call("google", { credential: "bad" }, 403);
+console.log("PASS email login, incorrect password and disabled Google");
+
 const { jsPDF } = await import("jspdf");
 const doc = new jsPDF();
 doc.text("RailStudio", 10, 10);

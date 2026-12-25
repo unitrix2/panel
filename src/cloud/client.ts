@@ -32,6 +32,7 @@ export type Config = typeof directory & {
   policy: "A" | "B" | "C";
   register: boolean;
   google: boolean;
+  googleClient?: string;
 };
 export type Session = {
   power: Record<Power, boolean>;

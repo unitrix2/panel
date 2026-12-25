@@ -1,3 +1,4 @@
+import { SignIn } from "./SignIn";
 import { LetterSettings, Appearance, PasswordSettings } from "./Brand";
 import { Palette, FileText, LockKeyhole } from "lucide-react";
 import {
@@ -128,7 +129,7 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
   const [users, list] = useState<User[]>([]),
     [logs, events] = useState<any[]>([]),
     [depot, choose] = useState(settings.depots[0].code);
-  const google = useRef<HTMLDivElement>(null);
+
   const [key] = useState(() =>
     location.hash.startsWith("#setup=") ? location.hash.slice(7) : "",
   );
@@ -152,37 +153,6 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
     if (tab === "Users" || tab === "Permissions") run(refresh);
     if (tab === "Activity") run(async () => events(await api("events")));
   }, [tab]);
-  useEffect(() => {
-    if (tab !== "Sign in" || !settings.google || !googleId || !google.current)
-      return;
-    let active = true;
-    const script = document.createElement("script");
-    function render() {
-      if (!active || !google.current) return;
-      const g = (window as any).google.accounts.id;
-      g.initialize({
-        client_id: googleId,
-        callback: ({ credential }: { credential: string }) =>
-          run(async () => {
-            const r = await api("google", { credential, depot });
-            if (r.pending) notify("Google account awaiting owner approval.");
-            else location.reload();
-          }),
-      });
-      google.current.replaceChildren();
-      g.renderButton(google.current, { theme: "outline", size: "large" });
-    }
-    if ((window as any).google) render();
-    else {
-      script.src = "https://accounts.google.com/gsi/client";
-      script.onload = render;
-      document.head.appendChild(script);
-    }
-    return () => {
-      active = false;
-      script.remove();
-    };
-  }, [tab, depot]);
   const icons: Record<string, React.ElementType> = {
     Overview: Gauge,
     Users,
@@ -241,6 +211,7 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
       ))}
     </Select>
   );
+  if (tab === "Sign in") return <SignIn {...{ close, go, derive }} />;
   const group = tab === "Firms" ? "firms" : "depots";
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -509,9 +480,20 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
                   value={cfg.google}
                   on={(google) => configure({ ...cfg, google })}
                 />
-                {!googleId && (
-                  <small>Google Client ID is not configured.</small>
-                )}
+                <label>
+                  Google OAuth web client ID
+                  <input
+                    placeholder="…apps.googleusercontent.com"
+                    value={cfg.googleClient ?? googleId}
+                    onChange={(e) =>
+                      configure({ ...cfg, googleClient: e.target.value.trim() })
+                    }
+                  />
+                </label>
+                <small>
+                  Authorized JavaScript origin · https://panelboard.pages.dev ·
+                  Never enter a client secret.
+                </small>
                 <small>
                   Cloud records always require sign-in. Guests use device
                   storage.
@@ -659,7 +641,6 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
                     ? "Activate admin"
                     : "Save"}
             </button>
-            {tab === "Sign in" && <div ref={google} />}
           </form>
         )}
       </div>

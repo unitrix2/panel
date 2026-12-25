@@ -1,0 +1,191 @@
+.authShade {
+  background: rgba(11, 16, 41, 0.55);
+  backdrop-filter: blur(9px);
+  padding: 12px;
+  z-index: 2500;
+}
+.authCard {
+  box-sizing: border-box;
+  position: relative;
+  background:
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--accent) 10%, transparent),
+      transparent 35%
+    ),
+    var(--surface);
+  color: var(--ink);
+  padding: 30px 32px;
+  border: 1px solid var(--line);
+  width: min(426px, 100%);
+  max-height: 93dvh;
+  overflow: auto;
+  border-radius: 26px;
+  box-shadow: 0 24px 100px #070a2340;
+  animation: authEnter 0.32s cubic-bezier(0.18, 0.85, 0.25, 1);
+}
+@keyframes authEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}
+.authBrand,
+.authCard form label div,
+.authOr,
+.authActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.authBrand {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+.authBrand span {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 5px 15px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.authBrand button {
+  margin-left: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  width: 32px;
+  padding: 6px;
+}
+.authCard h2 {
+  font-size: 27px;
+  letter-spacing: -1px;
+  margin: 22px 0 5px;
+}
+.authCard p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 0 0 22px;
+}
+.authCard form {
+  display: grid;
+  gap: 16px;
+}
+.authCard form label {
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.authCard form label div {
+  background: var(--tint);
+  padding: 0 13px;
+  height: 46px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  transition: 0.2s;
+}
+.authCard form label div:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.authCard form label input {
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  box-shadow: none;
+  outline: 0;
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.authCard form label button {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+.authCard form svg,
+.authSso svg {
+  width: 17px;
+  flex: none;
+}
+.authCard form .primary {
+  height: 46px;
+  font-size: 14px;
+  gap: 10px;
+  border-radius: 13px;
+}
+.authCard [role="status"] {
+  color: var(--accent);
+  line-height: 1.5;
+}
+.authOr {
+  margin: 19px 0 15px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.authOr:before,
+.authOr:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+.authCard .authSso {
+  width: 100%;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  height: 42px;
+  background: var(--surface);
+  opacity: 1;
+  margin-bottom: 10px;
+}
+.authSso small {
+  background: var(--tint);
+  padding: 4px 7px;
+  border-radius: 8px;
+  font-size: 10px;
+}
+.authSso b {
+  font-size: 17px;
+  color: #4285f4;
+}
+.authGoogle {
+  width: 100%;
+  min-height: 40px;
+  display: grid;
+  justify-content: center;
+}
+.authGoogle[hidden] {
+  display: none;
+}
+.authBack,
+.authActions {
+  margin: 12px auto 0;
+  justify-content: center;
+}
+@media (max-width: 480px) {
+  .authCard {
+    padding: 22px 18px;
+  }
+  .authCard form label input {
+    font-size: 16px;
+  }
+  .authCard h2 {
+    font-size: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .authCard {
+    animation: none;
+  }
+}

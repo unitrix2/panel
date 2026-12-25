@@ -30,6 +30,11 @@ const picture = z
   .max(220000)
   .regex(/^(?:data:image\/png;base64,[a-zA-Z0-9+/=]+)?$/);
 const config = z.object({
+  googleClient: z
+    .string()
+    .trim()
+    .regex(/^(?:[0-9]+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com)?$/)
+    .optional(),
   branding: z
     .object({
       accent: z.string().regex(/^#[a-f0-9]{6}$/i),
@@ -169,6 +174,7 @@ export async function api(req: Request, env: Env, db: Client) {
       sid,
       now,
     );
+    const googleId = env.GOOGLE_CLIENT_ID || settings.googleClient || "";
     const owner = me?.role === "owner";
     const depot = (code: string) =>
       settings.depots.some((d) => d.code === code);
@@ -218,7 +224,7 @@ export async function api(req: Request, env: Env, db: Client) {
         },
         revision: cfg.revision,
         setup: !(await one("SELECT id FROM rs_users WHERE role='owner'")),
-        googleId: env.GOOGLE_CLIENT_ID || "",
+        googleId,
       });
     if (path === "logout") {
       await exec("DELETE FROM rs_sessions WHERE token=?", sid);
@@ -269,44 +275,115 @@ export async function api(req: Request, env: Env, db: Client) {
     if (path === "login" || path === "google") {
       let user;
       if (path === "google") {
-        check(settings.google && env.GOOGLE_CLIENT_ID);
+        check(settings.google && googleId, "Google sign-in unavailable", 403);
         const { payload } = await jwtVerify(b.credential, jwks, {
-          audience: env.GOOGLE_CLIENT_ID,
+          audience: googleId,
+          requiredClaims: ["exp", "iat", "sub", "email"],
           issuer: ["https://accounts.google.com", "accounts.google.com"],
           algorithms: ["RS256"],
         });
-        check(payload.sub && payload.email_verified === true);
+        check(
+          payload.sub && payload.email_verified === true,
+          "Use a verified Google account.",
+        );
+        const address = email.parse(payload.email).toLowerCase();
         user = await one(
           "SELECT * FROM rs_users WHERE google_id=?",
           payload.sub,
         );
+
         if (!user) {
-          check(depot(b.depot));
-          await exec(
-            "INSERT OR IGNORE INTO rs_users VALUES(?,?,?,?,?,?,?,?,?)",
-            rand(),
-            "g-" + hash(payload.sub).slice(0, 20),
-            email.parse(payload.email),
-            payload.sub,
-            null,
-            "user",
-            b.depot,
-            "pending",
-            now,
-          );
-          return send({ pending: true });
+          const matches = (
+            await exec(
+              "SELECT * FROM rs_users WHERE lower(email)=? LIMIT 2",
+              address,
+            )
+          ).rows;
+          if (matches.length) {
+            const previous = matches[0];
+            check(
+              matches.length === 1 &&
+                previous.google_id == null &&
+                previous.status === "active" &&
+                previous.password,
+              "Contact your administrator to check this account.",
+            );
+            if (!b.password)
+              return send({ link: true, username: previous.username });
+            const stored = String(previous.password);
+            check(
+              timingSafeEqual(
+                Buffer.from(stored),
+                Buffer.from(
+                  encode(pass.parse(b.password), stored.split(":")[0]),
+                ),
+              ),
+              "Check your RailStudio password.",
+              401,
+            );
+            const result = await exec(
+              "UPDATE rs_users SET google_id=? WHERE id=? AND lower(email)=? AND password=? AND google_id IS NULL AND status='active'",
+              payload.sub,
+              previous.id,
+              address,
+              stored,
+            );
+            check(result.rowsAffected, "Account changed. Retry.", 409);
+            user = previous;
+            await exec(
+              "INSERT INTO rs_events(uid,depot,action,target,created) VALUES(?,?,?,?,?)",
+              user.id,
+              user.depot,
+              "Linked Google account",
+              user.username,
+              now,
+            );
+          } else {
+            if (!b.depot) return send({ chooseDepot: true });
+            check(depot(b.depot));
+            await exec(
+              "INSERT OR IGNORE INTO rs_users VALUES(?,?,?,?,?,?,?,?,?)",
+              rand(),
+              "g-" + hash(payload.sub).slice(0, 20),
+              address,
+              payload.sub,
+              null,
+              "user",
+              b.depot,
+              "pending",
+              now,
+            );
+            return send({ pending: true });
+          }
         }
       } else {
-        user = await one(
-          "SELECT * FROM rs_users WHERE username=?",
-          userName.parse(b.username),
-        );
-        const stored = String(user?.password || encodeDummy),
-          candidate = encode(pass.parse(b.password), stored.split(":")[0]);
+        const byEmail = String(b.username).includes("@");
+        const matches = (
+          await exec(
+            byEmail
+              ? "SELECT * FROM rs_users WHERE lower(email)=? AND password IS NOT NULL LIMIT 2"
+              : "SELECT * FROM rs_users WHERE username=?",
+            byEmail
+              ? email.parse(String(b.username).trim()).toLowerCase()
+              : userName.parse(b.username),
+          )
+        ).rows;
+        user = matches.length === 1 ? matches[0] : undefined;
+        const stored = String(user?.password || encodeDummy);
+        const proof = byEmail
+          ? pbkdf2Sync(
+              z.string().min(1).max(4096).parse(b.password),
+              "RailStudio:v1:" + String(user?.username || "unknown"),
+              600000,
+              32,
+              "sha256",
+            ).toString("hex")
+          : pass.parse(b.password);
+        const candidate = encode(proof, stored.split(":")[0]);
         check(
           user?.password &&
             timingSafeEqual(Buffer.from(stored), Buffer.from(candidate)),
-          "Invalid username or password",
+          "Invalid username, email or password. If your email is shared, use your username.",
           401,
         );
       }
@@ -611,7 +688,7 @@ export async function api(req: Request, env: Env, db: Client) {
       await db.batch(
         [
           {
-            sql: "UPDATE rs_users SET email=?,password=? WHERE id=?",
+            sql: "UPDATE rs_users SET google_id=CASE WHEN lower(email)=lower(?1) THEN google_id ELSE NULL END,email=?1,password=?2 WHERE id=?3",
             args: [email.parse(b.email), encode(pass.parse(b.password)), me.id],
           },
           { sql: "DELETE FROM rs_sessions WHERE uid=?", args: [me.id] },
@@ -637,7 +714,7 @@ export async function api(req: Request, env: Env, db: Client) {
           400,
         );
       check(
-        !next.google || env.GOOGLE_CLIENT_ID,
+        !next.google || env.GOOGLE_CLIENT_ID || next.googleClient,
         "Set up Google Client ID first",
         400,
       );
