@@ -46,6 +46,7 @@ export function CloudGate({ children }: { children: React.ReactNode }) {
     [open, toggle] = useState(false),
     [error, fail] = useState("");
   useEffect(() => {
+    const adminRoute = /^\/admin\/?$/.test(location.pathname);
     connect()
       .then(async () => {
         if (!session || session.me || session.settings.policy !== "A")
@@ -53,8 +54,13 @@ export function CloudGate({ children }: { children: React.ReactNode }) {
             session?.me ? session.me.id + "-" + session.me.depot : undefined,
           );
         if (session?.me) await (await import("./sync")).resume();
+        if (location.hash.startsWith("#setup=")) login();
+        else if (adminRoute && session) {
+          if (session.me && session.power.panel) control();
+          else if (!session.me) login();
+          else history.replaceState(null, "", "/");
+        }
         show(true);
-        if (location.hash.startsWith("#setup=")) toggle(true);
       })
       .catch((e) => fail(String(e)));
     const login = () => {
@@ -68,11 +74,6 @@ export function CloudGate({ children }: { children: React.ReactNode }) {
       }
     };
     window.addEventListener("rail-admin", control);
-    if (location.pathname === "/admin")
-      setTimeout(() => {
-        if (session?.power.panel) control();
-        else if (!session?.me) login();
-      }, 100);
 
     window.addEventListener("rail-account", login);
     return () => {
@@ -100,7 +101,8 @@ export function CloudGate({ children }: { children: React.ReactNode }) {
               ? undefined
               : () => {
                   toggle(false);
-                  if (admin) history.replaceState(null, "", "/");
+                  if (admin || /^\/admin\/?$/.test(location.pathname))
+                    history.replaceState(null, "", "/");
                 }
           }
         />
