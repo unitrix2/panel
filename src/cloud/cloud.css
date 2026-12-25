@@ -1,0 +1,83 @@
+.repeatBox,
+.recordList,
+.orderCard,
+.accountBox form,
+.accountRow,
+.accountRow label,
+.accountBox form > label {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.repeatBox {
+  padding-block: 16px;
+}
+.orderCard,
+.accountRow {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--tint);
+  overflow-wrap: anywhere;
+}
+.repeatBox .line,
+.accountBox .line {
+  flex-wrap: wrap;
+}
+.repeatBox b svg {
+  vertical-align: middle;
+  margin-right: 7px;
+}
+.accountShade {
+  z-index: 2400;
+}
+.accountBox {
+  background: var(--surface, #fff);
+  color: inherit;
+  width: min(620px, 96vw);
+  overflow: auto;
+}
+.accountBox [role="status"] {
+  color: var(--mark, #5756be);
+  padding: 10px 0;
+}
+.accountBox .accountRow {
+  margin-bottom: 9px;
+}
+.accountBox input {
+  width: 100%;
+  padding: 10px;
+}
+.recordList {
+  max-height: 48vh;
+  overflow: auto;
+}
+.accountBox input:disabled {
+  opacity: 0.7;
+}
+@media (max-width: 800px) {
+  header button[aria-label="Account"] span {
+    display: none;
+  }
+  .recordList .line button {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+}
+
+.cloudLink {
+  display: flex;
+  align-items: center;
+  color: var(--mark);
+  gap: 5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.cloudLink svg {
+  width: 17px;
+}
+@media (max-width: 800px) {
+  .cloudLink span {
+    display: none;
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "firms": [
+    {
+      "name": "M/s SHREE SATSUMUKH CONSTRUCTIONS",
+      "address": "0, SAHIPUR, RATIPUR, HANDIA, \nSAHIPUR RAMKHELAWAN, \nPrayagraj UP- 221503 \nMob.: +91 9554967555 \ne-mail: srisatsumukh11@gmail.com",
+      "contract_no": "LoA No.: 11381400167327",
+      "contract_date": "07-09-2026",
+      "id": "firm-1"
+    },
+    {
+      "name": "M/s Awadh Construction",
+      "address": "Varanasi",
+      "contract_no": "00000000000",
+      "contract_date": "dd-mm-yyyy",
+      "id": "firm-2"
+    }
+  ],
+  "depots": [
+    {
+      "code": "CNB",
+      "name": "Kanpur Central",
+      "place": "Kanpur",
+      "sign_title": "SSE/C&W/CNB",
+      "sign_zone": "North Central Railway"
+    },
+    {
+      "code": "PRYJ",
+      "name": "Prayagraj Junction",
+      "place": "Prayagraj",
+      "sign_title": "SSE/C&W/PRYJ",
+      "sign_zone": "North Central Railway"
+    },
+    {
+      "code": "GWL",
+      "name": "Gwalior",
+      "place": "Gwalior",
+      "sign_title": "SSE/C&W/GWL",
+      "sign_zone": "North Central Railway"
+    },
+    {
+      "code": "JHS",
+      "name": "Jhansi (VGLJ)",
+      "place": "Jhansi",
+      "sign_title": "SSE/C&W/VGLJ",
+      "sign_zone": "North Central Railway"
+    }
+  ]
+}

@@ -1,0 +1,510 @@
+import React, { useEffect, useState, useRef } from "react";
+import { session, connect, api, User, Config, cloud } from "./client";
+import { start } from "../store";
+import { Select, ask } from "../Dialogs";
+import { Check } from "../controls";
+import { Cloud, X } from "lucide-react";
+import "./cloud.css";
+async function derive(input: string, username: string) {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(input),
+    "PBKDF2",
+    false,
+    ["deriveBits"],
+  );
+  const salt = encoder.encode("RailStudio:v1:" + username.trim().toLowerCase());
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", iterations: 600000, salt },
+    key,
+    256,
+  );
+  return Array.from(new Uint8Array(bits), (n) =>
+    n.toString(16).padStart(2, "0"),
+  ).join("");
+}
+export function CloudGate({ children }: { children: React.ReactNode }) {
+  const [ready, show] = useState(false),
+    [open, toggle] = useState(false),
+    [error, fail] = useState("");
+  useEffect(() => {
+    connect()
+      .then(async () => {
+        if (!session || session.me || session.settings.policy !== "A")
+          await start(
+            session?.me ? session.me.id + "-" + session.me.depot : undefined,
+          );
+        show(true);
+        if (location.hash.startsWith("#setup=")) toggle(true);
+      })
+      .catch((e) => fail(String(e)));
+    const login = () => toggle(true);
+    window.addEventListener("rail-account", login);
+    return () => window.removeEventListener("rail-account", login);
+  }, []);
+  if (error)
+    return (
+      <div className="loading">
+        {error}
+        <button onClick={() => location.reload()}>Retry</button>
+      </div>
+    );
+  if (!ready) return <div className="loading">Opening RailStudio…</div>;
+  const required = session && !session.me && session.settings.policy === "A";
+  return (
+    <>
+      {!required && children}
+      {session && (open || required) && (
+        <Account close={required ? undefined : () => toggle(false)} />
+      )}
+    </>
+  );
+}
+function Account({ close }: { close?: () => void }) {
+  const { me, settings, setup, revision, googleId } = session!,
+    owner = me?.role === "owner";
+  const [tab, go] = useState(
+    me
+      ? owner
+        ? "Users"
+        : "Profile"
+      : setup && location.hash.startsWith("#setup=")
+        ? "Setup"
+        : "Sign in",
+  );
+  const [cfg, configure] = useState<Config>(structuredClone(settings)),
+    [message, notify] = useState(""),
+    [busy, working] = useState(false);
+  const [users, list] = useState<User[]>([]),
+    [logs, events] = useState<any[]>([]),
+    [depot, choose] = useState(settings.depots[0].code);
+  const google = useRef<HTMLDivElement>(null);
+  const [key] = useState(() =>
+    location.hash.startsWith("#setup=") ? location.hash.slice(7) : "",
+  );
+  useEffect(() => {
+    if (key) history.replaceState(null, "", location.pathname);
+  }, []);
+  async function run(fn: () => Promise<void>) {
+    working(true);
+    notify("");
+    try {
+      await fn();
+    } catch (e) {
+      notify(String(e));
+    } finally {
+      working(false);
+    }
+  }
+  const refresh = async () => list(await api("users"));
+  useEffect(() => {
+    notify("");
+    if (tab === "Users") run(refresh);
+    if (tab === "Activity") run(async () => events(await api("events")));
+  }, [tab]);
+  useEffect(() => {
+    if (tab !== "Sign in" || !settings.google || !googleId || !google.current)
+      return;
+    let active = true;
+    const script = document.createElement("script");
+    function render() {
+      if (!active || !google.current) return;
+      const g = (window as any).google.accounts.id;
+      g.initialize({
+        client_id: googleId,
+        callback: ({ credential }: { credential: string }) =>
+          run(async () => {
+            const r = await api("google", { credential, depot });
+            if (r.pending) notify("Google account awaiting owner approval.");
+            else location.reload();
+          }),
+      });
+      google.current.replaceChildren();
+      g.renderButton(google.current, { theme: "outline", size: "large" });
+    }
+    if ((window as any).google) render();
+    else {
+      script.src = "https://accounts.google.com/gsi/client";
+      script.onload = render;
+      document.head.appendChild(script);
+    }
+    return () => {
+      active = false;
+      script.remove();
+    };
+  }, [tab, depot]);
+  const tabs = me
+    ? owner
+      ? ["Users", "Create", "Access", "Firms", "Depots", "Activity", "Profile"]
+      : ["Profile"]
+    : [
+        "Sign in",
+        ...(settings.register ? ["Register"] : []),
+        ...(setup ? ["Setup"] : []),
+      ];
+  const depots = (
+    <Select
+      aria-label="Depot"
+      value={depot}
+      onChange={(e) => choose(e.target.value)}
+    >
+      {settings.depots.map((x) => (
+        <option key={x.code} value={x.code}>
+          {x.name}
+        </option>
+      ))}
+    </Select>
+  );
+  const group = tab === "Firms" ? "firms" : "depots";
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const body = Object.fromEntries(new FormData(e.currentTarget));
+    await run(async () => {
+      if (tab === "Setup" && body.temporary !== "1234")
+        throw Error("Check the temporary password.");
+      if (
+        tab === "Setup" ||
+        tab === "Create" ||
+        tab === "Register" ||
+        tab === "Profile" ||
+        tab === "Sign in"
+      ) {
+        await api(tab === "Sign in" ? "login" : tab.toLowerCase(), {
+          ...body,
+          password: await derive(
+            String(body.password),
+            String(body.username ?? me?.username),
+          ),
+          current: body.current
+            ? await derive(String(body.current), me!.username)
+            : undefined,
+          depot,
+        });
+        if (tab === "Register") {
+          go("Sign in");
+          setTimeout(
+            () => notify("Registration received. Wait for approval."),
+            50,
+          );
+          return;
+        }
+        if (tab === "Create") {
+          go("Users");
+          return;
+        }
+        if (tab === "Setup") {
+          go("Sign in");
+          setTimeout(
+            () =>
+              notify("Owner created. Sign in as admin with your new password."),
+            50,
+          );
+          return;
+        }
+      } else await api("settings", { revision, settings: cfg });
+      location.reload();
+    });
+  }
+  return (
+    <div className="shade accountShade">
+      <div className="library accountBox">
+        <div className="line">
+          <Cloud />
+          <h2 className="grow">
+            RailStudio · {me ? (owner ? "Super Admin" : me.depot) : "Account"}
+          </h2>
+          {close && (
+            <button aria-label="Close" onClick={close}>
+              <X />
+            </button>
+          )}
+        </div>
+        <div className="line">
+          {tabs.map((t) => (
+            <button
+              key={t}
+              className={tab === t ? "active" : ""}
+              onClick={() => go(t)}
+            >
+              {t}
+            </button>
+          ))}
+          {me && (
+            <button
+              onClick={() =>
+                run(async () => {
+                  await api("logout");
+                  location.reload();
+                })
+              }
+            >
+              Sign out
+            </button>
+          )}
+        </div>
+        <div role="status">{message}</div>
+        {tab === "Users" ? (
+          users.map((u) => (
+            <div key={u.id} className="accountRow">
+              <b>
+                {u.username} · {u.status}
+              </b>
+              <small>{u.email}</small>
+              {u.role !== "owner" && (
+                <div className="line">
+                  <Select
+                    aria-label="Assigned depot"
+                    value={u.depot}
+                    onChange={(e) =>
+                      list(
+                        users.map((x) =>
+                          x === u ? { ...x, depot: e.target.value } : x,
+                        ),
+                      )
+                    }
+                  >
+                    {settings.depots.map((t) => (
+                      <option value={t.code} key={t.code}>
+                        {t.code}
+                      </option>
+                    ))}
+                  </Select>
+                  <Select
+                    aria-label="Role"
+                    value={u.role}
+                    onChange={(e) =>
+                      list(
+                        users.map((x) =>
+                          x === u ? { ...x, role: e.target.value } : x,
+                        ),
+                      )
+                    }
+                  >
+                    {["user", "admin"].map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
+                  </Select>
+                  {["active", "disabled"].map((status) => (
+                    <button
+                      disabled={busy}
+                      key={status}
+                      onClick={() =>
+                        run(async () => {
+                          await api("change", { ...u, status });
+                          await refresh();
+                        })
+                      }
+                    >
+                      {status === "active"
+                        ? u.status === "active"
+                          ? "Save"
+                          : "Approve"
+                        : "Disable"}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))
+        ) : tab === "Activity" ? (
+          logs.map((e, i) => (
+            <div className="accountRow" key={i}>
+              <b>
+                {e.action} · {e.username}
+              </b>
+              <small>
+                {e.depot} · {new Date(e.created).toLocaleString("en-GB")} ·{" "}
+                {e.target}
+              </small>
+            </div>
+          ))
+        ) : (
+          <form key={tab} onSubmit={submit}>
+            {tab === "Access" ? (
+              <>
+                <h3>Who can use RailStudio?</h3>
+                {(["A", "B", "C"] as const).map((policy, i) => (
+                  <button
+                    key={policy}
+                    type="button"
+                    className={cfg.policy === policy ? "active" : ""}
+                    onClick={() => configure({ ...cfg, policy })}
+                  >
+                    {policy} ·{" "}
+                    {
+                      [
+                        "Sign in before editing",
+                        "Guest design, sign in to export",
+                        "Guest design and export",
+                      ][i]
+                    }
+                  </button>
+                ))}
+                <Check
+                  label="Registration with approval"
+                  value={cfg.register}
+                  on={(register) => configure({ ...cfg, register })}
+                />
+                <Check
+                  label="Google sign-in with approval"
+                  value={cfg.google}
+                  on={(google) => configure({ ...cfg, google })}
+                />
+                {!googleId && (
+                  <small>Google Client ID is not configured.</small>
+                )}
+                <small>
+                  Cloud records always require sign-in. Guests use device
+                  storage.
+                </small>
+              </>
+            ) : tab === "Firms" || tab === "Depots" ? (
+              <>
+                {cfg[group].map((entry, i) => (
+                  <div key={i} className="accountRow">
+                    {Object.entries(entry).map(([k, v]) =>
+                      k === "id" ? null : (
+                        <label key={k}>
+                          {k.replaceAll("_", " ")}
+                          <input
+                            required
+                            disabled={
+                              k === "code" && i < settings.depots.length
+                            }
+                            value={v}
+                            onChange={(e) =>
+                              configure({
+                                ...cfg,
+                                [group]: cfg[group].map((x, j) =>
+                                  i === j ? { ...x, [k]: e.target.value } : x,
+                                ),
+                              })
+                            }
+                          />
+                        </label>
+                      ),
+                    )}
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (
+                          await ask(
+                            "Remove entry?",
+                            "Existing records may refer to this entry.",
+                            "Remove",
+                          )
+                        )
+                          configure({
+                            ...cfg,
+                            [group]: cfg[group].filter((_, j) => i !== j),
+                          });
+                      }}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() =>
+                    configure({
+                      ...cfg,
+                      [group]: [
+                        ...cfg[group],
+                        Object.fromEntries(
+                          Object.keys(settings[group][0]).map((k) => [
+                            k,
+                            k === "id" ? crypto.randomUUID() : "",
+                          ]),
+                        ),
+                      ],
+                    })
+                  }
+                >
+                  Add {tab === "Firms" ? "firm" : "depot"}
+                </button>
+              </>
+            ) : (
+              <>
+                {tab === "Setup" && (
+                  <>
+                    <label>
+                      Private setup key
+                      <input
+                        name="key"
+                        type="password"
+                        defaultValue={key}
+                        required
+                      />
+                    </label>
+                    <label>
+                      Temporary password
+                      <input type="password" name="temporary" required />
+                    </label>
+                  </>
+                )}
+                {tab !== "Profile" && (
+                  <label>
+                    Username
+                    <input
+                      required
+                      name="username"
+                      readOnly={tab === "Setup"}
+                      defaultValue={tab === "Setup" ? "admin" : ""}
+                      autoComplete="username"
+                    />
+                  </label>
+                )}
+                {tab !== "Sign in" && (
+                  <label>
+                    Email
+                    <input
+                      required
+                      name="email"
+                      type="email"
+                      defaultValue={me?.email}
+                    />
+                  </label>
+                )}
+                {tab === "Profile" && (
+                  <label>
+                    Current password
+                    <input type="password" required name="current" />
+                  </label>
+                )}
+                <label>
+                  {tab === "Sign in"
+                    ? "Password"
+                    : "New password · 12+ characters"}
+                  <input
+                    name="password"
+                    required
+                    autoComplete={
+                      tab === "Sign in" ? "current-password" : "new-password"
+                    }
+                    type="password"
+                    minLength={tab === "Sign in" ? 1 : 12}
+                  />
+                </label>
+                {tab !== "Profile" &&
+                  (tab !== "Sign in" || settings.google) &&
+                  depots}
+              </>
+            )}
+            <button className="primary" disabled={busy}>
+              {busy
+                ? "Working…"
+                : tab === "Sign in" || tab === "Register"
+                  ? tab
+                  : tab === "Setup"
+                    ? "Activate admin"
+                    : "Save"}
+            </button>
+            {tab === "Sign in" && <div ref={google} />}
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

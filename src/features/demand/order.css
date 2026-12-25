@@ -1,0 +1,204 @@
+.boardTop:has(.orderSwitch) {
+  flex-wrap: wrap;
+}
+.orderSwitch,
+.bulkOrder,
+.orderSeg {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.bulkOrder {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+}
+.plates .orderSwitch {
+  margin-top: 10px;
+}
+.orderSeg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  isolation: isolate;
+  position: relative;
+  background: var(--tint);
+  padding: 3px;
+  border-radius: 10px;
+  gap: 0;
+}
+.orderSeg:before {
+  content: "";
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 3px);
+  background: #087856;
+  border-radius: 8px;
+  z-index: -1;
+  transition:
+    transform 0.24s ease,
+    background 0.24s,
+    width 0.2s;
+}
+.orderSeg[data-state="warranty"]:before {
+  transform: translateX(100%);
+  background: #a54c05;
+}
+.orderSeg[data-state="mixed"]:before {
+  width: calc(100% - 6px);
+  background: #6941be;
+}
+.shell .orderSeg button,
+.orderMenu .orderSeg button {
+  font-size: 11px;
+  white-space: nowrap;
+  gap: 4px;
+  padding: 5px 6px;
+  min-height: 27px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+}
+.orderSeg button svg {
+  width: 13px;
+  height: 13px;
+}
+.orderSeg button[aria-pressed="true"],
+.orderSeg[data-state="mixed"] button {
+  color: white !important;
+}
+.orderSwitch .orderDrop {
+  padding: 6px;
+  background: var(--tint);
+  border: 0;
+}
+.orderMenu {
+  position: fixed;
+  z-index: 2000;
+  width: min(310px, 95vw);
+  padding: 15px;
+  display: grid;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 50px #12234333;
+  max-height: 80dvh;
+  overflow: auto;
+  animation: reveal 0.18s ease;
+}
+.orderMenu input[type="number"] {
+  width: 74px;
+}
+.orderBar {
+  height: 7px;
+  border-radius: 6px;
+  background: #e98932;
+  overflow: hidden;
+}
+.orderBar div {
+  height: 100%;
+  background: #0da67b;
+  transition: width 0.2s;
+}
+.orderMenu table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: right;
+}
+.orderMenu :is(td, th) {
+  text-align: right;
+  padding: 7px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.orderMenu :is(td, th):first-child {
+  text-align: left;
+}
+.orderMenu .bulkOrder {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.freshCount,
+.wCount {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.freshCount:before,
+.wCount:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #12ad80;
+  border-radius: 50%;
+}
+.wCount:before {
+  background: #e98932;
+}
+.shell footer .orderDrop {
+  font-size: 11px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+@media (max-width: 1020px) {
+  .shell footer .orderDrop {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 1px 5px;
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+  .shell footer .orderDrop svg {
+    height: 13px;
+  }
+  .shell footer .orderDrop b {
+    grid-column: 1;
+  }
+  .boardTop .orderSwitch {
+    order: 12;
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+  .boardTop .orderSeg {
+    flex: 1;
+  }
+}
+@media (max-width: 420px) {
+  .shell footer .orderDrop {
+    font-size: 9px;
+    letter-spacing: -0.25px;
+  }
+  .shell footer > .line button {
+    padding-inline: 5px;
+  }
+  .shell footer .check {
+    font-size: 10px;
+  }
+  .shell footer {
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .shell footer .grow {
+    display: none;
+  }
+}
+
+.shell .boardTop .orderSeg button:first-of-type {
+  background: transparent;
+}
+.shell .boardTop .orderDrop {
+  width: 32px;
+  min-width: 32px;
+}
+.shell .boardTop .orderDrop svg {
+  display: block;
+}
+@media (max-width: 800px) {
+  .shell .canvas .tip {
+    display: none;
+  }
+  .shell .workspace footer {
+    position: static;
+  }
+}

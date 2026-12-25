@@ -1,0 +1,212 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  padding: 12px;
+  font:
+    14px "Segoe UI",
+    Arial,
+    sans-serif;
+  --acc2: color-mix(in srgb, var(--acc) 82%, #18144a);
+  --glow: color-mix(in srgb, var(--acc) 7%, transparent);
+  --glow-strong: color-mix(in srgb, var(--acc) 17%, transparent);
+  --spring: cubic-bezier(0.2, 0.8, 0.26, 1);
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--bord);
+  border-radius: 15px;
+  min-width: 0;
+}
+.ctitle,
+.cti,
+.btn,
+.board-export-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.ctitle {
+  margin-bottom: 10px;
+  font-weight: 750;
+  font-size: 14px;
+}
+.cti {
+  background: var(--glow-strong);
+  border-radius: 8px;
+  justify-content: center;
+  min-width: 25px;
+  height: 25px;
+  color: var(--tx);
+  font-size: 12px;
+}
+.cti svg,
+.btn svg,
+.ic {
+  width: 15px;
+  height: 15px;
+}
+input,
+select,
+button {
+  font: inherit;
+  min-width: 0;
+  color: var(--tx);
+  background: var(--surf2);
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+}
+input:not([type="checkbox"]),
+select {
+  padding: 6px 8px;
+  width: 100%;
+  font-size: 12px;
+}
+button,
+select {
+  cursor: pointer;
+}
+select {
+  height: 28px;
+  padding: 3px;
+}
+input[type="checkbox"] {
+  accent-color: var(--acc);
+}
+.btn,
+.board-export-toggle {
+  padding: 7px 10px;
+  font-size: 11px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.btn:hover,
+.optionList button:hover,
+.optionList button[aria-selected="true"] {
+  background: var(--glow-strong);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.btn.btn-p {
+  color: white;
+  background: var(--acc);
+}
+.optionList {
+  display: grid;
+  position: fixed;
+  z-index: 4;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px #07102a30;
+  padding: 5px;
+  gap: 3px;
+}
+.optionList button {
+  text-align: left;
+  font-size: 12px;
+  padding: 9px;
+  border: none;
+  background: transparent;
+}
+.optionList small {
+  display: block;
+  margin-top: 3px;
+  color: var(--tx2);
+}
+#toast {
+  position: fixed;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #171932;
+  color: white;
+  border-radius: 12px;
+  padding: 11px 20px;
+  z-index: 6;
+}
+.qc-card,
+.qc-grid,
+.qc-grid2,
+.qc-stack,
+.qc-wrap {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  body {
+    padding: 6px;
+  }
+  .qc-grid,
+  .qc-grid2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qc-card {
+    padding: 10px !important;
+  }
+  .aw-seg {
+    flex-wrap: wrap;
+    border-radius: 10px;
+  }
+  .qc-shapes {
+    gap: 3px;
+  }
+  .qc-shape {
+    min-width: 0;
+  }
+  .qc-hero-val {
+    overflow-wrap: anywhere;
+  }
+  .qc-exp {
+    min-width: 0;
+  }
+  .ctitle {
+    flex-wrap: wrap;
+  }
+  .aw-seg button {
+    white-space: normal;
+  }
+  .qc-top {
+    gap: 5px;
+  }
+}
+
+body {
+  --surf-solid: var(--surface);
+}
+.picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 4px;
+  width: 100%;
+  height: 28px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 650;
+}
+.picker:after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border: solid var(--tx2);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  margin: -3px 2px 0 0;
+}
+@media (max-width: 600px) {
+  .picker {
+    height: auto;
+    min-height: 32px;
+  }
+  .optionList button {
+    min-height: 39px;
+  }
+}

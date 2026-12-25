@@ -1,0 +1,103 @@
+.exportProgress {
+  margin: auto;
+  width: min(400px, 91vw);
+  max-height: calc(100dvh - 58px);
+  padding: 25px;
+  border-radius: 22px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse at top left, var(--hint), transparent 78%),
+    var(--surface);
+  box-shadow: 0 25px 90px #0d14384d;
+}
+.exportProgress[open] {
+  animation: unfold 0.32s var(--spring);
+}
+.exportProgress::backdrop {
+  background: #0e152b77;
+  backdrop-filter: blur(7px);
+  bottom: var(--bar);
+}
+.progressHead,
+.progressStatus {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.progressIcon {
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: white;
+  border-radius: 15px;
+  width: 48px;
+  height: 48px;
+  box-shadow: 0 5px 16px var(--hint);
+}
+.progressHead small {
+  color: var(--mark);
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  font-weight: 800;
+}
+.progressHead h3 {
+  font-size: 19px;
+  letter-spacing: -0.04em;
+  margin: 2px 0 0;
+}
+.journey {
+  position: relative;
+  padding-top: 36px;
+  margin: 22px 0 10px;
+}
+.engine {
+  position: absolute;
+  top: 0;
+  left: clamp(0px, calc(var(--done) - 12px), calc(100% - 24px));
+  color: var(--mark);
+  transition: left 0.3s var(--spring);
+}
+.track {
+  height: 9px;
+  border-radius: 8px;
+  background: var(--line);
+  overflow: hidden;
+}
+.track > div {
+  height: 100%;
+  width: var(--done);
+  border-radius: inherit;
+  background: linear-gradient(
+      105deg,
+      var(--accent) 30%,
+      color-mix(in srgb, var(--accent) 52%, white),
+      var(--accent) 70%
+    )
+    0 0 / 230% 100%;
+  animation: railFlow 1.6s infinite linear;
+  transition: width 0.3s var(--spring);
+}
+@keyframes railFlow {
+  to {
+    background-position: -180% 0;
+  }
+}
+.progressStatus {
+  justify-content: space-between;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+  min-height: 25px;
+  overflow-wrap: anywhere;
+}
+.progressStatus b {
+  font-size: 16px;
+  color: var(--mark);
+  font-variant-numeric: tabular-nums;
+}
+.exportProgress button {
+  margin: 21px auto 0;
+  display: flex;
+  font-size: 12px;
+}

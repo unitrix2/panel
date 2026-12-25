@@ -1,0 +1,45 @@
+.calcWindow {
+  background: var(--surface);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  width: min(1340px, 97vw);
+  height: calc(100dvh - var(--bar) - 30px);
+  border-radius: 19px;
+  overflow: hidden;
+  box-shadow: 0 24px 80px #14153840;
+  animation: unfold 0.32s var(--spring);
+}
+.calcWindow > .line {
+  padding: 10px 18px;
+  color: var(--mark);
+}
+.calcWindow iframe {
+  width: 100%;
+  border: none;
+  flex: 1;
+  min-height: 0;
+}
+.dock {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+@media (max-width: 800px) {
+  .dock {
+    overflow: visible;
+  }
+  .dock button {
+    width: auto;
+    min-width: 0;
+    font-size: clamp(8px, 2.35vw, 10px);
+    padding-inline: 1px;
+  }
+  .calcWindow {
+    height: calc(100dvh - var(--bar));
+    width: 100vw;
+    border-radius: 0;
+  }
+  .calcWindow > .line {
+    padding: 7px 12px;
+  }
+}

@@ -1,0 +1,45 @@
+.footerGallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.inspector .footerGallery button {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  background: var(--tint);
+  padding: 5px;
+  border-radius: 9px;
+  font-size: 11px;
+  letter-spacing: -0.02em;
+}
+.inspector .footerGallery button[aria-pressed="true"] {
+  border-color: var(--mark);
+  background: var(--hint);
+  color: var(--mark);
+  box-shadow: 0 0 0 1px var(--mark);
+}
+.inspector .footerGallery button svg,
+.inspector .footerGallery button:hover svg {
+  width: 100%;
+  height: 30px;
+  border-radius: 5px;
+  background: white;
+  transform: none;
+  stroke-width: 1;
+}
+.inspector .tabs:has(.decorationTab) button {
+  padding-inline: 4px;
+}
+.inspector .tabs:has(.decorationTab) svg {
+  display: none;
+}
+.inspector .tabs:has(.decorationTab) {
+  flex-shrink: 0;
+}
+.inspector .inside .galleryLink {
+  color: var(--mark);
+  background: var(--hint);
+  border-color: transparent;
+  justify-content: space-between;
+}

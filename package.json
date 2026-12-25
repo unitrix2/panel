@@ -1,0 +1,38 @@
+{
+  "name": "panel-new",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tsc && vite build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "cloud:dev": "wrangler dev --config wrangler.worker.jsonc --port 8787",
+    "cloud:deploy": "npm run build && wrangler deploy --config wrangler.worker.jsonc",
+    "pages:deploy": "npm run build && wrangler pages deploy dist --project-name panelboard --branch main"
+  },
+  "keywords": [],
+  "author": "",
+  "description": "",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@libsql/client": "^0.18.0",
+    "dexie": "^4.4.7",
+    "fflate": "^0.8.4",
+    "html2canvas": "^1.4.1",
+    "jose": "^6.3.1",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "wrangler": "^4.172.1"
+  },
+  "type": "module"
+}
