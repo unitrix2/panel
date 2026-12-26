@@ -118,6 +118,7 @@ function check(ok: unknown, msg = "Access denied", status = 403): asserts ok {
   if (!ok) throw send({ error: msg }, status);
 }
 type Env = {
+  SSO_OWNER_IDS?: string;
   CNB?: { fetch: typeof fetch };
   TURSO_DATABASE_URL: string;
   TURSO_AUTH_TOKEN: string;
@@ -215,7 +216,7 @@ export async function api(req: Request, env: Env, db: Client) {
         "Central sign-in could not be verified. Launch again from Tools.",
         401,
       );
-      const { subject, hrms, expiry, role } = verified;
+      const { subject, hrms, expiry, verifiedId } = verified;
       await exec("DELETE FROM rs_launch_used WHERE expires<=?", now);
       const used = await exec(
         "INSERT OR IGNORE INTO rs_launch_used VALUES(?,?)",
@@ -251,7 +252,7 @@ export async function api(req: Request, env: Env, db: Client) {
         link = await one("SELECT uid FROM rs_central WHERE subject=?", subject);
       }
       const user = await one(
-        "SELECT id,depot,status FROM rs_users WHERE id=?",
+        "SELECT id,depot,status,role FROM rs_users WHERE id=?",
         link?.uid || "",
       );
       check(
@@ -259,6 +260,12 @@ export async function api(req: Request, env: Env, db: Client) {
         "RailStudio account unavailable. Contact your administrator.",
         403,
       );
+      const role =
+        verifiedId && env.SSO_OWNER_IDS?.trim().split(",").includes(verifiedId)
+          ? "owner"
+          : user.role === "admin"
+            ? "admin"
+            : "user";
       const token = rand();
       await db.batch(
         [
@@ -738,13 +745,6 @@ export async function api(req: Request, env: Env, db: Client) {
     }
     if (path === "change") {
       check(staff && depot(b.depot));
-      check(
-        !(await one("SELECT uid FROM rs_central WHERE uid=?", b.id)) ||
-          (await one("SELECT role FROM rs_users WHERE id=?", b.id))?.role ===
-            b.role,
-        "Manage SSO roles in CNB",
-        403,
-      );
       if (!owner)
         check(
           b.depot === me.depot &&

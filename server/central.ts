@@ -53,12 +53,11 @@ export async function verifyLaunch(
     throw Error("Central access denied");
   return {
     subject: claims.sub,
-    role:
-      v.account.role === "SUPER_ADMIN"
-        ? "owner"
-        : v.account.role === "ADMIN"
-          ? "admin"
-          : "user",
+    verifiedId:
+      typeof v.account.hrmsId === "string" &&
+      /^[a-zA-Z0-9]+$/.test(v.account.hrmsId)
+        ? v.account.hrmsId.toUpperCase()
+        : "",
     hrms: String(v.account.hrmsId || "")
       .replace(/[^a-z0-9_-]/gi, "")
       .slice(0, 20)

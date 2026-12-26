@@ -29,3 +29,7 @@ CREATE TABLE IF NOT EXISTS rs_pdf(id INTEGER PRIMARY KEY,secret TEXT NOT NULL);
 
 CREATE TABLE IF NOT EXISTS rs_central(subject TEXT PRIMARY KEY,uid TEXT NOT NULL UNIQUE);
 CREATE TABLE IF NOT EXISTS rs_launch_used(digest TEXT PRIMARY KEY,expires INTEGER NOT NULL);
+
+CREATE TABLE IF NOT EXISTS rs_migrations(name TEXT PRIMARY KEY);
+UPDATE rs_users SET role='user' WHERE role!='user' AND id IN (SELECT uid FROM rs_central) AND NOT EXISTS (SELECT 1 FROM rs_migrations WHERE name='sso_local_roles');
+INSERT OR IGNORE INTO rs_migrations VALUES('sso_local_roles');

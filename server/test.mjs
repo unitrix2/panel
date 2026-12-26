@@ -17,6 +17,7 @@ const { api, init } = await import("../.wrangler/test.mjs");
 const db = createClient({ url: "file::memory:" });
 await init(db);
 const env = {
+  SSO_OWNER_IDS: "OWNER1,OWNER2",
   SETUP_KEY: randomUUID(),
   PDF_KEY: randomUUID().replaceAll("-", "").repeat(2),
   PDF_INITIAL: randomUUID(),
@@ -295,7 +296,8 @@ globalThis.fetch = async (url, init) => {
     account: {
       id: sub,
       status: "ACTIVE",
-      hrmsId: "Tester",
+      hrmsId:
+        sub === "second" ? "OWNER2" : sub === "third" ? "owner1" : "OWNER-1",
       role: centralRole,
     },
     sessionId: jti,
@@ -306,14 +308,14 @@ await call("logout");
 const first = testTicket("person");
 await call("sso", { ticket: first });
 const u = (await call("session")).me;
-assert.equal(u.role, "owner");
+assert.equal(u.role, "user");
 centralRole = "ADMIN";
 assert.equal(u.depot, "CNB");
 await call("sso", { ticket: first }, 409);
 await call("logout");
 await call("sso", { ticket: testTicket("person", 1) });
 assert.equal((await call("session")).me.id, u.id);
-assert.equal((await call("session")).me.role, "admin");
+assert.equal((await call("session")).me.role, "user");
 for (const [i, r] of ["SUPERVISOR", "STAFF"].entries()) {
   centralRole = r;
   await call("sso", { ticket: testTicket("person", i + 2) });
@@ -321,6 +323,12 @@ for (const [i, r] of ["SUPERVISOR", "STAFF"].entries()) {
 }
 await call("sso", { ticket: testTicket("second") });
 assert.notEqual((await call("session")).me.id, u.id);
+assert.equal((await call("session")).me.role, "owner");
+await call("change", { ...u, role: "admin" });
+await call("sso", { ticket: testTicket("person", 4) });
+assert.equal((await call("session")).me.role, "admin");
+await call("sso", { ticket: testTicket("third") });
+assert.equal((await call("session")).me.role, "owner");
 await call("sso", { ticket: testTicket("other", -90) }, 401);
 await call("sso", { ticket: testTicket("other", 0, "wrong") }, 401);
 active = false;
