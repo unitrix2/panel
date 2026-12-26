@@ -51,6 +51,21 @@ export function change(
           locks.rows);
       const match = a.role === target.role;
       const val: Style = same ? { ...props } : {};
+      if (same && s !== side && part.kind === "curve") {
+        const d = props.decoration ?? origin.decoration ?? "classic";
+        if (props.footerOptions || props.footerColors) val.decoration = d;
+        if (props.footerOptions)
+          val.footerOptions = {
+            ...base.footerOptions,
+            [d]: props.footerOptions[d] ?? {},
+          };
+        if (props.footerColors) {
+          const colors = { ...base.footerColors };
+          if (props.footerColors[d]) colors[d] = props.footerColors[d];
+          else delete colors[d];
+          val.footerColors = colors;
+        }
+      }
       let x = same,
         y = same,
         dir = 1;

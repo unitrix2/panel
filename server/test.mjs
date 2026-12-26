@@ -54,6 +54,13 @@ await call("setup", { ...account, temporary: "1234", key: "wrong" }, 403);
 await call("setup", { ...account, temporary: "1234", key: env.SETUP_KEY });
 await call("login", account);
 const owner = cookie;
+const item = {
+  name: "Diamond test",
+  style: { decoration: "diamond", footerOptions: { diamond: { dw: 120 } } },
+};
+await call("footerPreset", { item });
+assert.deepEqual((await call("session")).footers, [item]);
+
 const { pbkdf2Sync } = await import("node:crypto");
 const localPass = randomUUID();
 const unique = {
@@ -75,7 +82,11 @@ await call("login", {
 });
 assert.equal((await call("session")).me.username, "unique");
 await call("login", { username: unique.email, password: "wrong" }, 401);
+assert.deepEqual((await call("session")).footers, []);
 cookie = owner;
+await call("footerPreset", { item, remove: true });
+assert.deepEqual((await call("session")).footers, []);
+console.log("PASS cloud footer save, isolation and removal");
 await call("google", { credential: "bad" }, 403);
 console.log("PASS email login, incorrect password and disabled Google");
 

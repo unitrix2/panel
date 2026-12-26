@@ -1,3 +1,4 @@
+import type { SavedFooter } from "../features/footerPresets";
 import { launch, central, pages, toolId } from "./central";
 import type { Power, Rules } from "./rights";
 import directory from "../features/demand/defaults.json";
@@ -11,6 +12,7 @@ export type User = {
   status: string;
 };
 export type Config = typeof directory & {
+  footerDefault?: SavedFooter;
   branding?: {
     accent: string;
     theme: "light" | "dark" | "system";
@@ -36,6 +38,7 @@ export type Config = typeof directory & {
   googleClient?: string;
 };
 export type Session = {
+  footers?: SavedFooter[];
   power: Record<Power, boolean>;
   me: User | null;
   settings: Config;

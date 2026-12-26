@@ -78,7 +78,7 @@ export const blankBg = (): Background => ({
   contrast: 100,
   saturation: 100,
 });
-const nodeStyle = z
+export const nodeStyle = z
   .object({
     x: z.number(),
     y: z.number(),
@@ -99,6 +99,10 @@ const nodeStyle = z
     align: z.enum(["start", "middle", "end"]),
     depth: z.number(),
     decoration: z.string(),
+    footerOptions: z.record(
+      z.string(),
+      z.record(z.string(), z.number().finite().min(-200).max(500)),
+    ),
     footerScale: z.number().min(30).max(210),
     footerGap: z.number().min(0).max(12),
     footerColors: z.record(

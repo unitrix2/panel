@@ -101,7 +101,7 @@ export function Inspector({
     arrow = a.kind === "arrow",
     divider = a.kind === "divider";
   const curve = a.kind === "curve";
-  const [decoration, designName] = preset(b.decoration);
+  const [, designName] = preset(b.decoration);
   const tabs =
     m === 7
       ? ["Photos"]
@@ -285,13 +285,15 @@ export function Inspector({
                     }}
                   />
                 )}
-                <label className="line">
-                  Colour{" "}
-                  <Colour
-                    value={b.color ?? (a.white || paper ? "#ffffff" : p.ink)}
-                    onChange={(e) => edit({ color: e.target.value })}
-                  />
-                </label>
+                {!curve && (
+                  <label className="line">
+                    Colour{" "}
+                    <Colour
+                      value={b.color ?? (a.white || paper ? "#ffffff" : p.ink)}
+                      onChange={(e) => edit({ color: e.target.value })}
+                    />
+                  </label>
+                )}
                 {text && (
                   <>
                     <Select
@@ -412,17 +414,14 @@ export function Inspector({
                     0,
                     30,
                   )}
-                {curve && decoration !== "classic" && (
-                  <FooterStyle style={b} edit={edit} />
-                )}
-                {curve && decoration === "classic" && (
-                  <>
-                    {range("thickness", "Thickness", 5, 0, 90, 0.5)}
-                    {range("depth", "Curve depth", a.h, 5, 170)}
-                    <button onClick={() => edit({ thickness: 5, depth: a.h })}>
-                      Restore default curve
-                    </button>
-                  </>
+                {curve && (
+                  <FooterStyle
+                    key={id}
+                    style={b}
+                    edit={edit}
+                    base={a.h}
+                    side={s}
+                  />
                 )}
                 {paper ? (
                   <Range
@@ -433,7 +432,7 @@ export function Inspector({
                     on={(border) => patch({ border })}
                   />
                 ) : (
-                  range("opacity", "Visibility", 100, 0, 100)
+                  !curve && range("opacity", "Visibility", 100, 0, 100)
                 )}
                 <div className="line">
                   <button

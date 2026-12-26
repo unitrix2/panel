@@ -251,6 +251,37 @@ export function Defaults({ cfg, configure }: Props) {
   return (
     <>
       <h3>New train defaults</h3>
+      <Select
+        aria-label="Default panel footer"
+        value={cfg.footerDefault?.name ?? ""}
+        onChange={(e) =>
+          configure({
+            ...cfg,
+            footerDefault: session?.footers?.find(
+              (f) => f.name === e.target.value,
+            ),
+          })
+        }
+      >
+        <option value="">Keep current panel footer</option>
+        {cfg.footerDefault &&
+          !session?.footers?.some(
+            (f) => f.name === cfg.footerDefault?.name,
+          ) && (
+            <option value={cfg.footerDefault.name}>
+              {cfg.footerDefault.name}
+            </option>
+          )}
+        {session?.footers?.map((f) => (
+          <option key={f.name} value={f.name}>
+            Footer · {f.name}
+          </option>
+        ))}
+      </Select>
+      <small>
+        Save a panel footer in Style first. The selected copy applies to new
+        trains for everyone.
+      </small>
       <small>
         Existing designs keep their artwork. The letter heading applies to all
         new exports.

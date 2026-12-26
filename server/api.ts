@@ -1,3 +1,4 @@
+import { footerPreset } from "../src/features/footerPresets";
 import { verifyLaunch } from "./central";
 import { protect, seal } from "./pdf";
 import { rights, access } from "../src/cloud/rights";
@@ -31,6 +32,7 @@ const picture = z
   .max(220000)
   .regex(/^(?:data:image\/png;base64,[a-zA-Z0-9+/=]+)?$/);
 const config = z.object({
+  footerDefault: footerPreset.optional(),
   googleClient: z
     .string()
     .trim()
@@ -308,6 +310,14 @@ export async function api(req: Request, env: Env, db: Client) {
     if (path === "session")
       return send({
         me: me || null,
+        footers: me
+          ? (
+              await exec(
+                "SELECT data FROM rs_footers WHERE uid=? ORDER BY name",
+                me.id,
+              )
+            ).rows.map((r) => JSON.parse(String(r.data)))
+          : [],
         power: rights(me, settings.rules),
         settings: {
           ...settings,
@@ -566,6 +576,29 @@ export async function api(req: Request, env: Env, db: Client) {
       return send({ ok: true });
     }
     check(me, "Sign in again", 401);
+    if (path === "footerPreset") {
+      const item = footerPreset.parse(b.item);
+      const data = JSON.stringify(item);
+      check(data.length < 6000, "Preset too large", 400);
+      if (b.remove === true)
+        await exec(
+          "DELETE FROM rs_footers WHERE uid=? AND name=?",
+          me.id,
+          item.name,
+        );
+      else {
+        const result = await exec(
+          "INSERT OR REPLACE INTO rs_footers SELECT ?,?,? WHERE (SELECT count(*) FROM rs_footers WHERE uid=? AND name<>?)<50",
+          me.id,
+          item.name,
+          data,
+          me.id,
+          item.name,
+        );
+        check(result.rowsAffected, "Limit of 50 presets reached", 400);
+      }
+      return send({ ok: true });
+    }
     const power = rights(me, settings.rules);
     const staff = owner || (power.panel && power.users);
     const base =

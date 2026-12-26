@@ -1,3 +1,4 @@
+import { defaultStyles } from "./features/footerPresets";
 import { ShieldCheck } from "lucide-react";
 import { Projects, CloudStatus } from "./cloud/Projects";
 import { safe, freshProject, copyProject, sync } from "./cloud/sync";
@@ -257,7 +258,7 @@ export default function Workspace() {
       !(await ask(
         blank ? "New train" : "Restore samples",
         blank
-          ? "Clear current train details and keep your design settings?"
+          ? "Clear current train details and apply any new train defaults?"
           : "Replace the current project with sample boards?",
         blank ? "Clear details" : "Restore",
       ))
@@ -276,8 +277,10 @@ export default function Workspace() {
       const routes = structuredClone(p.routes);
       for (const j of p.link ? routes.slice(1) : [routes[0]]) j.fill("");
       const d = session?.settings.defaults;
+      const footer = session?.settings.footerDefault;
       patch({
         routes,
+        ...(footer ? { styles: defaultStyles(p, footer.style) } : {}),
         auto: true,
         head: ["", ""],
         ...(d

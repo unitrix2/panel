@@ -43,3 +43,109 @@
   border-color: transparent;
   justify-content: space-between;
 }
+
+.ftTools,
+.ftLibrary[open] {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.ftTools .ftTabs,
+.ftButtons,
+.ftLibrary > div,
+.ftAdjust > div,
+.ftWarning,
+.ftLibrary summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ftTools .ftTabs {
+  background: var(--tint);
+  border-radius: 12px;
+  padding: 4px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.inspector .ftTools .ftTabs button,
+.ftButtons button {
+  flex: 1;
+  padding: 6px 3px;
+  justify-content: center;
+  font-size: 11px;
+}
+.inspector .ftTools button[aria-pressed="true"] {
+  background: var(--mark);
+  color: white;
+}
+.ftAdjust {
+  min-width: 0;
+}
+.ftAdjust span {
+  flex: 1;
+  font-weight: 600;
+  font-size: 12px;
+}
+.inspector .ftTools .ftAdjust button {
+  width: 28px;
+  min-width: 0;
+  height: 28px;
+  min-height: 0;
+  padding: 4px;
+  justify-content: center;
+}
+.inspector .ftAdjust input[type="number"] {
+  width: 48px;
+  min-width: 0;
+  padding: 3px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+  height: 30px;
+}
+.ftAdjust input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.inspector .ftAdjust input[type="range"] {
+  width: 100%;
+  margin: 2px 0;
+  accent-color: var(--mark);
+  height: 18px;
+  padding: 0;
+}
+.ftWarning {
+  font-size: 12px;
+  background: var(--hint);
+  color: var(--mark);
+  padding: 6px;
+  border-radius: 10px;
+  justify-content: space-between;
+}
+.ftLibrary summary {
+  cursor: pointer;
+  color: var(--mark);
+  font-weight: 700;
+  padding: 7px 2px;
+}
+.ftTools svg {
+  width: 15px;
+  height: 15px;
+}
+.ftLibrary > div > :first-child {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.ftLibrary > div {
+  margin-top: 6px;
+}
+@media (pointer: coarse) {
+  .inspector .ftTools .ftAdjust button {
+    width: 32px;
+    height: 34px;
+  }
+  .inspector .ftAdjust input[type="range"] {
+    height: 24px;
+  }
+}
