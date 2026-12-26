@@ -12,6 +12,7 @@ export type User = {
   status: string;
 };
 export type Config = typeof directory & {
+  retentionDays?: number;
   footerDefault?: SavedFooter;
   branding?: {
     accent: string;

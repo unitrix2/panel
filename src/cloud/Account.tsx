@@ -1,7 +1,14 @@
-import { startSSO, hasTicket } from "./client";
+import { accountLabel, startSSO, hasTicket } from "./client";
 import { SignIn } from "./SignIn";
 import { LetterSettings, Appearance, PasswordSettings } from "./Brand";
-import { Palette, FileText, LockKeyhole } from "lucide-react";
+import {
+  Images,
+  LayoutGrid,
+  Trash2,
+  Palette,
+  FileText,
+  LockKeyhole,
+} from "lucide-react";
 import {
   Gauge,
   Users,
@@ -162,6 +169,10 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
   }, [tab]);
   const icons: Record<string, React.ElementType> = {
     Overview: Gauge,
+    Design: Palette,
+    Photos: Images,
+    Boards: LayoutGrid,
+    "Recycle bin": Trash2,
     Users,
     Create: UserPlus,
     Permissions: ShieldCheck,
@@ -175,6 +186,13 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
     Contracts: Receipt,
     Activity,
   };
+  function launch(detail: string) {
+    close?.();
+    window.dispatchEvent(new CustomEvent("studio-tool", { detail }));
+  }
+  const [customDays, custom] = useState(
+    ![0, 30, 60, 90].includes(cfg.retentionDays ?? 0),
+  );
   const [query, search] = useState("");
   const matches = (entry: any) =>
     Object.values(entry).join(" ").toLowerCase().includes(query.toLowerCase());
@@ -182,6 +200,10 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
     ? admin
       ? [
           "Overview",
+          "Design",
+          "Boards",
+          "Photos",
+          "Recycle bin",
           ...(session!.power.users ? ["Users"] : []),
           ...(owner
             ? [
@@ -284,7 +306,21 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
           );
           return;
         }
-      } else await api("settings", { revision, settings: cfg });
+      } else {
+        if (
+          cfg.retentionDays &&
+          cfg.retentionDays !== settings.retentionDays &&
+          !(await ask(
+            "Enable automatic cleanup?",
+            "Projects already in the bin for " +
+              cfg.retentionDays +
+              " days or more will also be permanently removed across all depots.",
+            "Enable cleanup",
+          ))
+        )
+          return;
+        await api("settings", { revision, settings: cfg });
+      }
       location.reload();
     });
   }
@@ -312,6 +348,13 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
               key={t}
               className={tab === t ? "active" : ""}
               onClick={() => {
+                if (
+                  ["Design", "Boards", "Photos"].includes(t) ||
+                  (t === "Recycle bin" && !owner)
+                ) {
+                  launch(t);
+                  return;
+                }
                 search("");
                 go(t);
               }}
@@ -349,7 +392,7 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
           users.filter(matches).map((u) => (
             <div key={u.id} className="accountRow">
               <b>
-                {u.username} · {u.status}
+                {accountLabel(u)} · {u.status}
               </b>
               <small>{u.email}</small>
               {owner && u.role !== "owner" && (
@@ -432,7 +475,8 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
           logs.filter(matches).map((e, i) => (
             <div className="accountRow" key={i}>
               <b>
-                {e.action} · {e.username}
+                {e.action} ·{" "}
+                {accountLabel({ username: e.username, id: e.userId })}
               </b>
               <small>
                 {e.depot} ·{" "}
@@ -445,7 +489,54 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
           ))
         ) : (
           <form key={tab} onSubmit={submit}>
-            {tab === "PDF Security" ? (
+            {tab === "Recycle bin" && owner ? (
+              <>
+                <button type="button" onClick={() => launch("Recycle bin")}>
+                  <Trash2 /> Open recycle bin
+                </button>
+                <h3>Automatic cleanup</h3>
+                <Select
+                  aria-label="Retention"
+                  value={customDays ? "custom" : String(cfg.retentionDays ?? 0)}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    custom(v === "custom");
+                    configure({
+                      ...cfg,
+                      retentionDays: v === "custom" ? 7 : Number(v),
+                    });
+                  }}
+                >
+                  <option value="0">Never delete automatically</option>
+                  {[30, 60, 90].map((n) => (
+                    <option key={n} value={n}>
+                      {n} days
+                    </option>
+                  ))}
+                  <option value="custom">Custom days</option>
+                </Select>
+                {customDays && (
+                  <label>
+                    Days
+                    <input
+                      type="number"
+                      required
+                      min={1}
+                      max={3650}
+                      defaultValue={cfg.retentionDays}
+                      onChange={(e) =>
+                        configure({ ...cfg, retentionDays: +e.target.value })
+                      }
+                    />
+                  </label>
+                )}
+                <small>
+                  Applies to all depots. Expired projects and their versions are
+                  permanently removed when Projects next opens. Saved orders are
+                  kept.
+                </small>
+              </>
+            ) : tab === "PDF Security" ? (
               <PasswordSettings />
             ) : tab === "Appearance" ? (
               <Appearance cfg={cfg} configure={configure} />

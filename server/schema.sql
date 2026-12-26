@@ -35,3 +35,7 @@ UPDATE rs_users SET role='user' WHERE role!='user' AND id IN (SELECT uid FROM rs
 INSERT OR IGNORE INTO rs_migrations VALUES('sso_local_roles');
 
 CREATE TABLE IF NOT EXISTS rs_footers(uid TEXT,name TEXT,data TEXT,PRIMARY KEY(uid,name));
+
+CREATE TABLE IF NOT EXISTS rs_project_exports(project TEXT, uid TEXT, created INTEGER, format TEXT, detail TEXT);
+CREATE INDEX IF NOT EXISTS rs_export_project ON rs_project_exports(project,created);
+CREATE TABLE IF NOT EXISTS rs_search(record TEXT PRIMARY KEY, keywords TEXT, linked INTEGER);

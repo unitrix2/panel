@@ -42,9 +42,6 @@ import {
   CheckCircle2,
   TriangleAlert,
   Scan,
-  ImagePlus,
-  SlidersHorizontal,
-  LayoutGrid,
 } from "lucide-react";
 import { names, modes, sides, title, sample, key, clamp } from "./model";
 import { useStore, patch, set, state, travel } from "./store";
@@ -64,7 +61,7 @@ import { FileText, Megaphone } from "lucide-react";
 import { Demand } from "./features/demand/Demand";
 const icons = [Route, PanelTop, Tags, Ticket, TramFront],
   labels = ["Destination", "Panel", "Name plate", "Unreserved", "Coach"];
-const nav = ["Train", "Design", "Layers"];
+
 const Calculator = React.lazy(() =>
   import("./features/calculator/Calculator").then((m) => ({
     default: m.Calculator,
@@ -171,6 +168,36 @@ export default function Workspace() {
       open(""),
     );
   }
+  function section(i: number) {
+    show(i);
+    expand(false);
+    if (innerWidth < 801)
+      document.querySelector(".rail")?.scrollIntoView({ behavior: "smooth" });
+  }
+  useEffect(() => {
+    function launch(event: Event) {
+      if (!session?.power.panel) return;
+      const tool = (event as CustomEvent).detail;
+      if (tool === "Boards") return modal("export");
+      if (tool === "Recycle bin") return modal("bin");
+      if (tool === "Design") return section(1);
+      if (tool === "Photos") {
+        if (m === 7) {
+          const first = items.find((i) => i.m === 7);
+          if (first) coachPhotos(first);
+          return;
+        }
+        set({
+          sel: {
+            side: visible[0] ?? boards[0],
+            part: layout(p, m, visible[0] ?? boards[0])[0],
+          },
+        });
+      }
+    }
+    window.addEventListener("studio-tool", launch);
+    return () => window.removeEventListener("studio-tool", launch);
+  });
   function modal(v: string) {
     close();
     open(v);
@@ -473,46 +500,12 @@ export default function Workspace() {
           className="dock"
           style={{ "--tool": tab === 2 ? 1 : 0 } as React.CSSProperties}
         >
-          {[TrainFront, SlidersHorizontal, Layers3].map((I, i) =>
-            i === 1 ? null : (
-              <button
-                key={i}
-                className={tab === i ? "picked" : ""}
-                onClick={() => {
-                  show(i);
-                  expand(false);
-                  if (innerWidth < 801)
-                    document
-                      .querySelector(".rail")
-                      ?.scrollIntoView({ behavior: "smooth" });
-                }}
-              >
-                <I />
-                {nav[i]}
-              </button>
-            ),
-          )}
           <button
-            onClick={() => {
-              if (m === 7) {
-                const first = items.find((i) => i.m === 7);
-                if (first) coachPhotos(first);
-                return;
-              }
-              set({
-                sel: {
-                  side: visible[0] ?? boards[0],
-                  part: layout(p, m, visible[0] ?? boards[0])[0],
-                },
-              });
-            }}
+            className={tab === 0 ? "picked" : ""}
+            onClick={() => section(0)}
           >
-            <ImagePlus />
-            Photos
-          </button>
-          <button onClick={duplicate}>
-            <Copy />
-            Clone
+            <TrainFront />
+            Train
           </button>
           <button aria-label="Demand" onClick={() => modal("demand")}>
             <FileText />
@@ -520,13 +513,13 @@ export default function Workspace() {
           </button>
           <button aria-label="Calculator" onClick={() => modal("calculator")}>
             <CalcIcon />
-            Calc
+            Calculator
+          </button>
+          <button onClick={duplicate}>
+            <Copy />
+            Clone
           </button>
           <span className="grow" />
-          <button onClick={() => modal("export")}>
-            <LayoutGrid />
-            Boards
-          </button>
           {session?.power.panel && (
             <button
               aria-label="Control Panel"
@@ -539,6 +532,13 @@ export default function Workspace() {
               Admin
             </button>
           )}
+          <button
+            className={"lastLayers " + (tab === 2 ? "picked" : "")}
+            onClick={() => section(2)}
+          >
+            <Layers3 />
+            Layers
+          </button>
         </div>
         <section className="rail">
           <div className="line">
@@ -596,8 +596,8 @@ export default function Workspace() {
                 <TrainForm />
               </>
             )}
-            {tab === 0 && (
-              <details>
+            {tab === 1 && (
+              <details open>
                 <summary>Project design</summary>
                 <h3>
                   <Palette /> Accent
@@ -904,9 +904,9 @@ export default function Workspace() {
           <Calculator close={exitModal} />
         </React.Suspense>
       )}
-      {popup === "projects" &&
+      {(popup === "projects" || popup === "bin") &&
         (session?.me ? (
-          <Projects close={exitModal} />
+          <Projects bin={popup === "bin"} close={exitModal} />
         ) : (
           <Library close={exitModal} />
         ))}

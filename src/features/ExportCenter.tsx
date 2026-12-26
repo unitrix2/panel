@@ -1,3 +1,4 @@
+import { sync } from "../cloud/sync";
 import { canExport } from "../cloud/pdf";
 import { cloud } from "../cloud/client";
 import { ShieldCheck } from "lucide-react";
@@ -34,9 +35,11 @@ export function ExportCenter({
   close,
   initial,
   source,
+  projectIds,
   demand,
 }: {
   demand: () => void;
+  projectIds?: string[];
   source?: import("../cloud/archive").Snapshot;
   initial: boolean;
   close: () => void;
@@ -245,7 +248,28 @@ export function ExportCenter({
         ).then(async () => {
           if (session?.me) {
             try {
+              const grouped = new Map<string, string[]>();
+              sets.forEach(({ owner, items, prefix }, index) => {
+                const id =
+                  projectIds?.[index] ??
+                  (!source ? sync.getState().head?.id : undefined);
+                if (!id || !items.length) return;
+                grouped.set(id, [
+                  ...(grouped.get(id) ?? []),
+                  ...items.map(
+                    (i) =>
+                      prefix +
+                      i.label +
+                      " · New / Warranty " +
+                      split(owner, i).join(" / "),
+                  ),
+                ]);
+              });
               await api("exportLog", {
+                projects: [...grouped].map(([id, lines]) => ({
+                  id,
+                  detail: lines.join("\n"),
+                })),
                 format,
                 detail: [
                   trainDescription(p),

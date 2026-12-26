@@ -32,6 +32,7 @@ const picture = z
   .max(220000)
   .regex(/^(?:data:image\/png;base64,[a-zA-Z0-9+/=]+)?$/);
 const config = z.object({
+  retentionDays: z.number().int().min(0).max(3650).optional(),
   footerDefault: footerPreset.optional(),
   googleClient: z
     .string()
@@ -602,7 +603,7 @@ export async function api(req: Request, env: Env, db: Client) {
     const power = rights(me, settings.rules);
     const staff = owner || (power.panel && power.users);
     const base =
-      "SELECT h.*,u.username,u.role,r.route,editor.username AS editor FROM rs_heads h JOIN rs_users u ON h.uid=u.id JOIN rs_records r ON r.id=h.current JOIN rs_users editor ON r.uid=editor.id";
+      "SELECT h.*,u.username,u.role,r.route,editor.username AS editor,editor.id AS editorId,(SELECT min(created) FROM rs_versions v JOIN rs_records t ON t.id=v.record WHERE v.project=h.id) AS created,(SELECT count(*) FROM rs_project_exports e WHERE e.project=h.id) AS exports FROM rs_heads h JOIN rs_users u ON h.uid=u.id JOIN rs_records r ON r.id=h.current JOIN rs_users editor ON r.uid=editor.id";
     const visible = (r: any) =>
       owner ||
       r.depot === me.depot ||
@@ -637,20 +638,126 @@ export async function api(req: Request, env: Env, db: Client) {
       }
       return send({ peers });
     }
+    function indexFields(p: any) {
+      const rows = [p, ...(p.batch || [])];
+      return [
+        rows
+          .flatMap((t) => [
+            ...(t.link ? t.routes.slice(1) : t.routes.slice(0, 1)).flat(),
+            ...(t.auto ? [] : t.head || []),
+          ])
+          .join(" ")
+          .slice(0, 16000),
+        Number(rows.some((t) => t.link)),
+      ];
+    }
     if (path === "projects") {
+      // Retention runs on library access only. Never remove shared photo blobs or archived orders.
+      if (settings.retentionDays) {
+        const cutoff = now - settings.retentionDays * 86400000;
+        const expired =
+          "SELECT id FROM rs_heads WHERE deleted>0 AND deleted<=?";
+        const records =
+          "SELECT record FROM rs_versions WHERE project IN (" + expired + ")";
+        await db.batch(
+          [
+            ...[
+              ["rs_parts", "record_id"],
+              ["rs_search", "record"],
+              ["rs_records", "id"],
+            ].map(([table, column]) => ({
+              sql:
+                "DELETE FROM " +
+                table +
+                " WHERE " +
+                column +
+                " IN (" +
+                records +
+                ")",
+              args: [cutoff],
+            })),
+            ...[
+              "rs_stars",
+              "rs_presence",
+              "rs_project_exports",
+              "rs_versions",
+            ].map((table) => ({
+              sql:
+                "DELETE FROM " + table + " WHERE project IN (" + expired + ")",
+              args: [cutoff],
+            })),
+            {
+              sql: "DELETE FROM rs_heads WHERE deleted>0 AND deleted<=?",
+              args: [cutoff],
+            },
+          ],
+          "write",
+        );
+      }
+
       const stars = new Set(
         (
           await exec("SELECT project FROM rs_stars WHERE uid=?", me.id)
         ).rows.map((r) => r.project),
       );
+      const projects = (await exec(base + " ORDER BY h.updated DESC")).rows
+        .filter(visible)
+        .map((r) => ({ ...info(r), star: stars.has(r.id) }))
+        .filter((r) => !r.deleted || r.remove);
+      const index = new Map(
+        (
+          await exec(
+            "SELECT s.* FROM rs_search s JOIN rs_heads h ON h.current=s.record",
+          )
+        ).rows.map((r) => [r.record, r]),
+      );
+      for (const r of projects) {
+        const cached = index.get(r.current);
+        if (cached) {
+          r.keywords = cached.keywords;
+          r.linked = cached.linked;
+          continue;
+        }
+        const data = await payload(r.current, true);
+        const [keywords, linked] = indexFields(data.p);
+        await exec(
+          "INSERT OR IGNORE INTO rs_search VALUES(?,?,?)",
+          r.current,
+          keywords,
+          linked,
+        );
+        Object.assign(r, { keywords, linked });
+      }
+      return send(projects);
+    }
+    if (path === "exportHistory") {
+      const h = await head(b.id);
       return send(
-        (await exec(base + " ORDER BY h.updated DESC")).rows
-          .filter(visible)
-          .map((r) => ({ ...info(r), star: stars.has(r.id) }))
-          .filter((r) => !r.deleted || r.remove),
+        (
+          await exec(
+            "SELECT e.created,e.format,e.detail,u.id,u.username FROM rs_project_exports e JOIN rs_users u ON e.uid=u.id WHERE project=? ORDER BY e.created DESC LIMIT 30",
+            h.id,
+          )
+        ).rows,
       );
     }
     if (path === "exportLog") {
+      for (const e of z
+        .array(z.object({ id: z.string(), detail: z.string() }))
+        .max(100)
+        .parse(b.projects ?? [])) {
+        const h = await head(e.id);
+        if (!h.deleted)
+          await exec(
+            "INSERT INTO rs_project_exports VALUES(?,?,?,?,?)",
+            h.id,
+            me.id,
+            now,
+            str.parse(b.format),
+            e.detail.slice(0, 12000),
+          );
+      }
+
       await log(
         "Exported " + str.parse(b.format),
         String(b.detail).slice(0, 12000),
@@ -665,7 +772,7 @@ export async function api(req: Request, env: Env, db: Client) {
         return send(
           (
             await exec(
-              "SELECT r.id,r.created,u.username FROM rs_versions v JOIN rs_records r ON r.id=v.record JOIN rs_users u ON r.uid=u.id WHERE v.project=? ORDER BY r.created DESC LIMIT 30",
+              "SELECT r.id,r.created,u.username,u.id AS editorId FROM rs_versions v JOIN rs_records r ON r.id=v.record JOIN rs_users u ON r.uid=u.id WHERE v.project=? ORDER BY r.created DESC LIMIT 30",
               h.id,
             )
           ).rows,
@@ -734,7 +841,7 @@ export async function api(req: Request, env: Env, db: Client) {
       await log(b.action, h.name);
       return send({ rev: Number(h.rev) + 1 });
     }
-    async function payload(id: string) {
+    async function payload(id: string, indexOnly = false) {
       const count = await one("SELECT parts FROM rs_records WHERE id=?", id);
       let data = "";
       for (let i = 0; i < Number(count.parts); i += 6)
@@ -748,6 +855,7 @@ export async function api(req: Request, env: Env, db: Client) {
           .map((r) => r.body)
           .join("");
       const v = JSON.parse(data);
+      if (indexOnly) return v;
       const cache = new Map<string, string>();
       for (const photo of photos(v.p)) {
         if (!photo.src.startsWith("image:")) continue;
@@ -898,7 +1006,7 @@ export async function api(req: Request, env: Env, db: Client) {
       return send(
         (
           await exec(
-            "SELECT username,e.depot,action,target,e.created FROM rs_events e JOIN rs_users u ON e.uid=u.id WHERE ?=1 OR e.depot=? ORDER BY e.id DESC LIMIT 500",
+            "SELECT u.id AS userId,username,e.depot,action,target,e.created FROM rs_events e JOIN rs_users u ON e.uid=u.id WHERE ?=1 OR e.depot=? ORDER BY e.id DESC LIMIT 500",
             +owner,
             me.depot,
           )
@@ -1063,6 +1171,11 @@ export async function api(req: Request, env: Env, db: Client) {
           now,
         ],
       });
+      if (kind === "project")
+        ops.push({
+          sql: "INSERT INTO rs_search SELECT ?,?,? WHERE changes()=1",
+          args: [id, ...indexFields(project)],
+        });
       const result = await db.batch(ops, "write");
       if (!result[0].rowsAffected) {
         await exec("DELETE FROM rs_parts WHERE record_id=?", id);

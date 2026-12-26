@@ -273,6 +273,34 @@ console.log(
 );
 
 const realFetch = globalThis.fetch;
+await call("exportLog", {
+  format: "PDF",
+  detail: "test",
+  projects: [{ id: copy.id, detail: "New 1 / Warranty 2" }],
+});
+assert.equal(
+  (await call("exportHistory", copy))[0].detail,
+  "New 1 / Warranty 2",
+);
+const toRecycle = (await call("projects")).find((r) => r.id === copy.id);
+assert.equal(toRecycle.exports, 1);
+await call("manage", { id: copy.id, rev: toRecycle.rev, action: "archive" });
+await db.execute({
+  sql: "UPDATE rs_heads SET deleted=? WHERE id=?",
+  args: [Date.now() - 86400000 * 31, copy.id],
+});
+assert.equal((await call("projects")).length, 2);
+const currentSettings = await call("session");
+await call("settings", {
+  revision: currentSettings.revision,
+  settings: { ...currentSettings.settings, retentionDays: 30 },
+});
+assert.equal((await call("projects")).length, 1);
+await init(db);
+assert.equal((await call("projects")).length, 1);
+console.log(
+  "PASS export attribution, default retention and expiry after opt-in",
+);
 const tool = "94b21b82-e78e-4267-aaaa-811e72a64ca8";
 const now = Math.floor(Date.now() / 1000);
 function testTicket(id, offset = 0, app = tool) {

@@ -12,6 +12,12 @@ export type Head = {
   username: string;
   depot: string;
   editor: string;
+  editorId: string;
+  uid: string;
+  keywords?: string;
+  linked?: number;
+  created: number;
+  exports: number;
   updated: number;
   edit: boolean;
   remove: boolean;

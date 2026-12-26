@@ -1,3 +1,5 @@
+import { sync } from "./cloud/sync";
+import { split } from "./features/demand/orders";
 import { canExport, checkExport } from "./cloud/pdf";
 import { session, api } from "./cloud/client";
 import { description as cloudDescription } from "./cloud/archive";
@@ -253,6 +255,17 @@ export function Board({
       );
       if (session?.me)
         await api("exportLog", {
+          projects: sync.getState().head
+            ? [
+                {
+                  id: sync.getState().head!.id,
+                  detail:
+                    description +
+                    " · New / Warranty " +
+                    split(p, { id: m + "-" + side, base: 1 }).join(" / "),
+                },
+              ]
+            : [],
           format: png ? "PNG" : "SVG",
           detail: cloudDescription(p) + " · " + description,
         }).catch(() => notice("Downloaded. Activity log unavailable."));
