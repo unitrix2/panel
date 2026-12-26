@@ -3,7 +3,7 @@ import { Projects, CloudStatus } from "./cloud/Projects";
 import { safe, freshProject, copyProject, sync } from "./cloud/sync";
 import { snapshot } from "./cloud/archive";
 import { CircleUserRound } from "lucide-react";
-import { cloud, account, session } from "./cloud/client";
+import { cloud, account, accountLabel, session } from "./cloud/client";
 import { BulkOrder, OrderSummary } from "./features/demand/OrderSwitch";
 import { Calculator as CalcIcon } from "lucide-react";
 import "./features/calculator/host.css";
@@ -461,7 +461,7 @@ export default function Workspace() {
         {cloud && (
           <button aria-label="Account" onClick={account}>
             <CircleUserRound />
-            <span>{session?.me?.username ?? "Sign in"}</span>
+            <span>{accountLabel(session?.me)}</span>
           </button>
         )}
       </header>

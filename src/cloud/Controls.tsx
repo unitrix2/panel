@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Config, User, api, session } from "./client";
+import { Config, User, api, accountLabel, session } from "./client";
 import { permissions, Power, rights } from "./rights";
 import { Select } from "../Dialogs";
 import { Head } from "./sync";
@@ -32,7 +32,7 @@ export function Overview() {
     <div className="overview">
       <div className="line">
         <Database />
-        {status} · {s.me?.username}
+        {status} · {accountLabel(s.me)}
       </div>
       <div className="metrics">
         {[
@@ -118,7 +118,7 @@ export function Permissions({ cfg, configure, users }: Props) {
           </option>,
           ...entries.map((u) => (
             <option key={u.id} value={u.id}>
-              {u.username} · {u.role} · {u.depot}
+              {accountLabel(u)} · {u.role} · {u.depot}
             </option>
           )),
         ]}

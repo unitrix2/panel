@@ -105,3 +105,10 @@ export function allowed() {
   }
   return true;
 }
+
+export function accountLabel(user?: Pick<User, "username" | "id"> | null) {
+  if (!user) return "Sign in";
+  const match = /^sso-([a-z0-9_-]+)-([a-f0-9]{10})$/.exec(user.username);
+  if (!match || !user.id.startsWith(match[2])) return user.username;
+  return match[1] === "user" ? "SSO Account" : match[1].toUpperCase();
+}
