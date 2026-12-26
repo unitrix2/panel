@@ -1,3 +1,4 @@
+import { HindiPair } from "./hindi/Pair";
 import { FooterGallery, FooterStyle } from "./features/FooterGallery";
 import { preset } from "./features/PanelFooter";
 import { Select, Colour } from "./Dialogs";
@@ -250,41 +251,18 @@ export function Inspector({
                     <span>All designs ›</span>
                   </button>
                 )}
-                {a.role === "general" && (
-                  <Field
-                    name={a.label}
-                    value={a.value || ""}
-                    on={(v) => {
-                      const general: [string, string] = [...p.general];
-                      general[a.hi ? 0 : 1] = v;
-                      patch({ general });
-                    }}
-                  />
+                {a.role === "general" && <HindiPair type="general" />}
+                {a.role === "link" ? (
+                  <HindiPair row={a.row} i={8} />
+                ) : (
+                  a.field &&
+                  (a.field[1] < 2 ? (
+                    field(a.field[0], a.field[1], a.label)
+                  ) : (
+                    <HindiPair row={a.field[0]} i={a.field[1] & ~1} />
+                  ))
                 )}
-                {a.field && field(a.field[0], a.field[1], a.label)}
-                {a.role === "link" && (
-                  <>
-                    {field(a.row, 8, "Hindi")}
-                    {field(a.row, 9, "English")}
-                  </>
-                )}
-                {a.role.startsWith("heading") && (
-                  <Field
-                    name="Custom heading"
-                    value={a.value || ""}
-                    on={(v) => {
-                      const head = p.auto
-                        ? [2, 3].map((i) =>
-                            [p.routes[0][i], p.routes[0][i + 2]]
-                              .filter(Boolean)
-                              .join(" - "),
-                          )
-                        : [...p.head];
-                      head[a.hi ? 0 : 1] = v;
-                      patch({ head, auto: false });
-                    }}
-                  />
-                )}
+                {a.role.startsWith("heading") && <HindiPair type="head" />}
                 {!curve && (
                   <label className="line">
                     Colour{" "}

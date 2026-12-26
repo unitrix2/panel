@@ -16,3 +16,7 @@ Newest first. Commit IDs are from git history. These are selected changes, not i
 | 2369532 | Versioned cloud projects, master sharing, scoped controls and temporary export settings |
 | 7a00541 | Migrated panel to RailStudio and connected Pages to the API |
 | 420c71a | Archived the pre-migration generator |
+
+## Auto Hindi · 2026-12-27
+
+English-first paired editing, free Auto Hindi, station completion and moderated cloud spellings. Board rendering order stays unchanged.

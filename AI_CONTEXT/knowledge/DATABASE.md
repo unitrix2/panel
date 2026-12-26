@@ -20,3 +20,7 @@ Cloud data uses Turso/libSQL through server/api.ts. Read server/schema.sql and i
 - Recycle sets a timestamp. Restore requires the corresponding permission and revision. With nonzero retention, listing projects can permanently purge expired heads and versions for all depots. Never enable it to test in production. Shared assets and saved orders are retained.
 - Search indexes older projects lazily when listed. Avoid loading all full image data just to search. Preserve project visibility checks. Export history starts with linked events, not reconstructed guesses.
 - Use additive, repeatable migrations. Test a fresh in-memory DB, repeated init, older records, stale revisions and two depots. Preserve independent backups before any authorized destructive migration. The code ZIP does not contain a Turso backup.
+
+## Auto Hindi · 2026-12-27
+
+rs_hindi keys by scope, kind and normalized English. User scope keeps personal overrides. Global scope holds shared entries. Pending personal corrections are visible to owners for review. Optional project hindiFields records manual edits.

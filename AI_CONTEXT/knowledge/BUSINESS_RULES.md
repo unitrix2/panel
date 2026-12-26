@@ -20,3 +20,7 @@ The normal sequence is 0, 1, 5, 6, 7. Linked uses 4, 3, 2, 6, 7. Language-specif
 - Photos are manually supplied per board family. Blend two or three station images lightly. Default direction follows station order. The same-order option keeps UP and DN photos identical. Check src/engine/blend.ts, bgIndex(), reversePhotos() and photoRenderKey().
 
 See [document rules](DEMAND_EXPORT.md) for quantities. [Board examples](../references/boards/README.md) use synthetic data.
+
+## Auto Hindi · 2026-12-27
+
+Keep stored Hindi then English indices. Manual Hindi survives English edits. Use the inline suggestion to resume automatic updates. Linked station endpoints share metadata.

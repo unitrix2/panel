@@ -12,3 +12,7 @@
 | Control Panel | Users and powers, design defaults, appearance, firms, depots, contracts, logo and optional signature, PDF rules, activity and retention | Server authorization and session refresh |
 
 The branch also has Google sign-in code. Availability depends on configuration. Other Awareness is reserved. See [limits](../planning/KNOWN_ISSUES.md).
+
+## Auto Hindi · 2026-12-27
+
+Auto Hindi uses local station search, railway terms and phonetic suggestions. Owners manage Language & dictionary and can disable assistance in Appearance. CSV import accepts up to 100 records per batch.

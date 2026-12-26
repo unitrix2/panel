@@ -1,3 +1,4 @@
+import { Dictionary } from "../hindi/Dictionary";
 import { accountLabel, startSSO, hasTicket } from "./client";
 import { SignIn } from "./SignIn";
 import { LetterSettings, Appearance, PasswordSettings } from "./Brand";
@@ -174,6 +175,7 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
     Boards: LayoutGrid,
     "Recycle bin": Trash2,
     Users,
+    "Language & dictionary": FileText,
     Create: UserPlus,
     Permissions: ShieldCheck,
     "Design settings": Settings2,
@@ -207,6 +209,7 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
           ...(session!.power.users ? ["Users"] : []),
           ...(owner
             ? [
+                "Language & dictionary",
                 "Create",
                 "Permissions",
                 "Design settings",
@@ -388,6 +391,8 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
         )}
         {tab === "Overview" ? (
           <Overview />
+        ) : tab === "Language & dictionary" ? (
+          <Dictionary />
         ) : tab === "Users" ? (
           users.filter(matches).map((u) => (
             <div key={u.id} className="accountRow">
@@ -539,7 +544,19 @@ function Account({ close, admin }: { admin: boolean; close?: () => void }) {
             ) : tab === "PDF Security" ? (
               <PasswordSettings />
             ) : tab === "Appearance" ? (
-              <Appearance cfg={cfg} configure={configure} />
+              <>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={cfg.autoHindi !== false}
+                    onChange={(e) =>
+                      configure({ ...cfg, autoHindi: e.target.checked })
+                    }
+                  />{" "}
+                  Allow Auto Hindi
+                </label>
+                <Appearance cfg={cfg} configure={configure} />
+              </>
             ) : tab === "Demand letter" ? (
               <LetterSettings cfg={cfg} configure={configure} />
             ) : tab === "Design settings" ? (

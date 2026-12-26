@@ -76,6 +76,10 @@ Regenerate with `node AI_CONTEXT/scripts/sync-context.mjs`. Do not edit by hand.
 - `src/features/progress.css`
 - `src/features/sheets.tsx`
 - `src/finish.css`
+- `src/hindi/Dictionary.tsx`
+- `src/hindi/Pair.tsx`
+- `src/hindi/engine.ts`
+- `src/hindi/pair.css`
 - `src/main.tsx`
 - `src/model.ts`
 - `src/motion.ts`

@@ -19,3 +19,7 @@ Use Node 22, npm ci, npm run build and node server/test.mjs. The repository's ve
 | New deployment | Check Pages asset, Worker binding and relevant production UI without mutating real orders. |
 
 Record pass, fail and untested separately. [UI reference](../references/ui/README.md) lists expected navigation.
+
+## Auto Hindi · 2026-12-27
+
+Check NDLS completion, edit Hindi then change English, apply a suggestion, reopen a project, verify linked endpoints and inspect output language order. server/test.mjs exercises dictionary permissions.

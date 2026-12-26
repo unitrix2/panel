@@ -39,3 +39,5 @@ CREATE TABLE IF NOT EXISTS rs_footers(uid TEXT,name TEXT,data TEXT,PRIMARY KEY(u
 CREATE TABLE IF NOT EXISTS rs_project_exports(project TEXT, uid TEXT, created INTEGER, format TEXT, detail TEXT);
 CREATE INDEX IF NOT EXISTS rs_export_project ON rs_project_exports(project,created);
 CREATE TABLE IF NOT EXISTS rs_search(record TEXT PRIMARY KEY, keywords TEXT, linked INTEGER);
+
+CREATE TABLE IF NOT EXISTS rs_hindi(scope TEXT,kind TEXT,english TEXT,hindi TEXT,code TEXT,pending INTEGER,updated INTEGER,PRIMARY KEY(scope,kind,english));

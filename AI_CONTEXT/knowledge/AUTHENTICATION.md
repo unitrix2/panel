@@ -15,3 +15,7 @@ The production editor is [RailStudio](https://panelboard.pages.dev/). Central To
 Roles are owner, admin and user. The owner is Super Admin. Check src/cloud/rights.ts for defaults, per-role and per-user overrides. These include Control Panel, activity, user management, edit levels, shared masters, copies, deletion and export formats. Server-side visibility and action checks are decisive. Preserve depot scope and explicit master sharing.
 
 Access policies A, B and C govern sign-in requirements, guest editing and guest export. Verify the configured policy on a target installation. Never log raw session cookies, tickets, credentials, signatures or private HRMS IDs. Use synthetic test accounts.
+
+## Auto Hindi · 2026-12-27
+
+Signed-in users learn personal spellings on Hindi blur. Only owners publish globally and approve or reject suggestions. All signed-in depots share approved words.

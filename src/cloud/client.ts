@@ -12,6 +12,7 @@ export type User = {
   status: string;
 };
 export type Config = typeof directory & {
+  autoHindi?: boolean;
   retentionDays?: number;
   footerDefault?: SavedFooter;
   branding?: {

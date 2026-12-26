@@ -196,6 +196,12 @@ export const coachDefaults = (): Coach => ({
   digitWidth: 100,
 });
 const trainSchema = z.object({
+  hindiFields: z
+    .record(
+      z.string(),
+      z.object({ english: z.string(), hindi: z.string(), manual: z.boolean() }),
+    )
+    .optional(),
   trainId: z.string().optional(),
   warranty: z.boolean().optional(),
   version: z.literal(1),

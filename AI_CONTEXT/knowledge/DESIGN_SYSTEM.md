@@ -13,3 +13,7 @@ The gallery is defined in src/features/PanelFooter.tsx. See [generated list](../
 5. Personal presets belong to the signed-in account or the guest device. A Super Admin can select a copy as the new-train default. Existing saved projects retain their own styles.
 
 See [UI checks](../references/ui/README.md).
+
+## Auto Hindi · 2026-12-27
+
+HindiPair shows English first in TrainForm and Inspector. Keep suggestions inline and both fields directly editable.

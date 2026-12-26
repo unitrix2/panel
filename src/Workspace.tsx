@@ -307,6 +307,7 @@ export default function Workspace() {
       const footer = session?.settings.footerDefault;
       patch({
         routes,
+        hindiFields: undefined,
         ...(footer ? { styles: defaultStyles(p, footer.style) } : {}),
         auto: true,
         head: ["", ""],

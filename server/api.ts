@@ -32,6 +32,7 @@ const picture = z
   .max(220000)
   .regex(/^(?:data:image\/png;base64,[a-zA-Z0-9+/=]+)?$/);
 const config = z.object({
+  autoHindi: z.boolean().optional(),
   retentionDays: z.number().int().min(0).max(3650).optional(),
   footerDefault: footerPreset.optional(),
   googleClient: z
@@ -577,6 +578,88 @@ export async function api(req: Request, env: Env, db: Client) {
       return send({ ok: true });
     }
     check(me, "Sign in again", 401);
+    if (path === "dictionary") {
+      const own = String(me.id);
+      const rows = async () =>
+        (
+          await exec(
+            "SELECT scope,kind,english,hindi,code,pending,updated FROM rs_hindi WHERE scope IN ('global',?) OR (?=1 AND pending=1) ORDER BY updated DESC",
+            own,
+            +owner,
+          )
+        ).rows;
+      if (!b.action) return send(await rows());
+      const entry = z.object({
+        kind: z.enum(["station", "train", "badge", "text"]),
+        english: z
+          .string()
+          .trim()
+          .min(1)
+          .max(180)
+          .regex(/^[^=+@\-\x00-\x1f][^\x00-\x1f]*$/)
+          .transform((x) => x.toUpperCase().replace(/\s+/g, " ")),
+        hindi: z
+          .string()
+          .trim()
+          .max(240)
+          .regex(/^[^=+@\-\x00-\x1f][^\x00-\x1f]*$/)
+          .regex(/[\u0900-\u097f]/),
+        code: z
+          .string()
+          .trim()
+          .toUpperCase()
+          .regex(/^[A-Z0-9]{0,8}$/)
+          .default(""),
+      });
+      const action = z
+        .enum(["learn", "publish", "remove", "reject", "approve"])
+        .parse(b.action);
+      if (action !== "learn" && action !== "remove") check(owner);
+      const entries = z
+        .array(entry)
+        .min(1)
+        .max(owner ? 100 : 1)
+        .parse(b.entries);
+      const ops = [];
+      for (const e of entries) {
+        const target =
+          owner && action !== "learn" ? "global" : owner ? "global" : own;
+        const args = [target, e.kind, e.english];
+        if (action === "remove") {
+          ops.push({
+            sql: "DELETE FROM rs_hindi WHERE scope=? AND kind=? AND english=?",
+            args,
+          });
+          continue;
+        }
+        if (action === "approve" || action === "reject") {
+          const pending = await one(
+            "SELECT * FROM rs_hindi WHERE scope=? AND kind=? AND english=? AND pending=1 AND updated=?",
+            b.scope,
+            e.kind,
+            e.english,
+            b.updated,
+          );
+          check(
+            pending && pending.hindi === e.hindi && pending.code === e.code,
+            "Suggestion changed. Refresh first.",
+            409,
+          );
+          ops.push({
+            sql: "UPDATE rs_hindi SET pending=0 WHERE scope=? AND kind=? AND english=? AND updated=?",
+            args: [b.scope, e.kind, e.english, b.updated],
+          });
+          if (action === "reject") continue;
+        }
+        ops.push({
+          sql: "INSERT INTO rs_hindi VALUES(?,?,?,?,?,?,?) ON CONFLICT(scope,kind,english) DO UPDATE SET hindi=excluded.hindi,code=COALESCE(NULLIF(excluded.code,''),rs_hindi.code),pending=excluded.pending,updated=excluded.updated",
+          args: [...args, e.hindi, e.code, +!owner, now],
+        });
+      }
+      await db.batch(ops, "write");
+      if (owner) await log("Dictionary " + action, String(entries.length));
+      return send(await rows());
+    }
     if (path === "footerPreset") {
       const item = footerPreset.parse(b.item);
       const data = JSON.stringify(item);

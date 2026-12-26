@@ -18,3 +18,7 @@ Paths below are relative to the repository root. [Generated map](../generated/PR
 A board change usually crosses model, logical layout, inspector, artwork and print output. Check [business rules](BUSINESS_RULES.md) first. Keep mode numbers, side indices, style keys and selection IDs stable. Extend schemas with defaults or explicit migration. Round-trip an old project through checked(), cloud save and reopen. Avoid storing presentation-only state in Project.
 
 A new feature should have a focused module. Keep the existing calculator isolated. Follow the path from UI action to server permission check before adjusting access. Read [database](DATABASE.md) before editing synchronization.
+
+## Auto Hindi · 2026-12-27
+
+src/hindi contains local conversion, paired inputs and moderation. public/rail-stations.json is a filtered community list with adjacent MIT attribution. No translation service calls.

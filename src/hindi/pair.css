@@ -1,0 +1,72 @@
+.hiPair {
+  position: relative;
+  grid-column: 1/-1;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 6px 0;
+}
+.hiPair.hiPair label {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  grid-column: 1/-1;
+}
+.hiPair input {
+  width: 100%;
+  min-width: 0;
+}
+.hiSwitch,
+.hiSwitch label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.hiSwitch input {
+  width: auto;
+  height: auto;
+}
+.hiPair small,
+.hiSwitch small {
+  font-size: 11px;
+  opacity: 0.85;
+}
+.hiList {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 12;
+  background: var(--card, Canvas);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px #14173133;
+  display: grid;
+  max-height: 145px;
+  overflow: auto;
+}
+.hiList button,
+.hiPair small button {
+  height: auto;
+  white-space: normal;
+  text-align: left;
+  justify-content: flex-start;
+  font-size: 12px;
+  padding: 6px;
+}
+.hiList b {
+  color: var(--accent);
+}
+.hiAdmin {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.hiAdmin article {
+  border-bottom: 1px solid #8893ad55;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+.hiAdmin button {
+  margin: 3px;
+}

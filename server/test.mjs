@@ -83,7 +83,21 @@ await call("login", {
 assert.equal((await call("session")).me.username, "unique");
 await call("login", { username: unique.email, password: "wrong" }, 401);
 assert.deepEqual((await call("session")).footers, []);
+const entries = [{ kind: "station", english: "TEST", hindi: "टेस्ट" }];
+await call("dictionary", { action: "publish", entries }, 403);
+const [pending] = await call("dictionary", { action: "learn", entries });
+assert.equal(pending.pending, 1);
 cookie = owner;
+assert.ok(
+  (
+    await call("dictionary", {
+      action: "approve",
+      entries,
+      scope: pending.scope,
+      updated: pending.updated,
+    })
+  ).some((e) => e.scope === "global"),
+);
 await call("footerPreset", { item, remove: true });
 assert.deepEqual((await call("session")).footers, []);
 console.log("PASS cloud footer save, isolation and removal");

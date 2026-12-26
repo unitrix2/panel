@@ -1,3 +1,4 @@
+import { HindiPair, HindiSwitch } from "../hindi/Pair";
 import { Similar } from "../cloud/Similar";
 import { Select } from "../Dialogs";
 import React from "react";
@@ -6,18 +7,7 @@ import { routeChange } from "../model";
 import { Field, Check } from "../controls";
 import { CoachForm } from "./Coach";
 import { Plus, Trash2, MoveRight } from "lucide-react";
-const labels = [
-  "UP number",
-  "DN number",
-  "From · हिन्दी",
-  "From · English",
-  "To · हिन्दी",
-  "To · English",
-  "Name · हिन्दी",
-  "Name · English",
-  "Title · हिन्दी",
-  "Title · English",
-];
+const labels = ["UP number", "DN number"];
 export function TrainForm() {
   const { p, mode } = useStore();
   if (mode === 7) return <CoachForm />;
@@ -25,18 +15,8 @@ export function TrainForm() {
     return (
       <>
         <h3>Board text</h3>
-        {p.general.map((v, i) => (
-          <Field
-            key={i}
-            name={i ? "English" : "Hindi"}
-            value={v}
-            on={(value) =>
-              patch({
-                general: i ? [p.general[0], value] : [value, p.general[1]],
-              })
-            }
-          />
-        ))}
+        <HindiSwitch />
+        <HindiPair type="general" />
         <small>
           Edit both labels here. Select the slash to adjust its angle, length or
           colour.
@@ -46,6 +26,7 @@ export function TrainForm() {
   const ids = p.link ? p.routes.slice(1).map((_, i) => i + 1) : [0];
   return (
     <>
+      <HindiSwitch />
       {mode === 5 && (
         <label>
           Name plate format
@@ -76,15 +57,8 @@ export function TrainForm() {
         const r = p.routes[j];
         const fields =
           mode === 5
-            ? [6, 7]
-            : [
-                0,
-                1,
-                ...(j > 1 ? [] : [2, 3]),
-                4,
-                5,
-                ...(j ? [8, 9, 6, 7] : [6, 7]),
-              ];
+            ? [6]
+            : [0, 1, ...(j > 1 ? [] : [2]), 4, ...(j ? [8, 6] : [6])];
         return (
           <details key={j} open>
             <summary>
@@ -97,23 +71,22 @@ export function TrainForm() {
               </div>
             )}
             <div className="form">
-              {fields.map((i) => (
-                <Field
-                  key={i}
-                  name={
-                    j && (i === 6 || i === 7)
-                      ? "Short badge · " + (i === 6 ? "हिन्दी" : "English")
-                      : labels[i]
-                  }
-                  value={r[i]}
-                  on={(v) => {
-                    const routes = routeChange(p, j, i, v);
-                    if (j && i >= 8 && (!r[i - 2] || r[i - 2] === r[i]))
-                      routes[j][i - 2] = v;
-                    patch({ routes });
-                  }}
-                />
-              ))}
+              {fields.map((i) =>
+                i >= 2 ? (
+                  <HindiPair key={i} row={j} i={i} />
+                ) : (
+                  <Field
+                    key={i}
+                    name={labels[i]}
+                    value={r[i]}
+                    on={(v) => {
+                      const routes = routeChange(p, j, i, v);
+
+                      patch({ routes });
+                    }}
+                  />
+                ),
+              )}
             </div>
           </details>
         );
@@ -166,19 +139,7 @@ export function TrainForm() {
             value={p.auto}
             on={(auto) => patch({ auto })}
           />
-          {!p.auto &&
-            p.head.map((v, i) => (
-              <Field
-                key={i}
-                name={i ? "English" : "Hindi"}
-                value={v}
-                on={(val) => {
-                  const head = [...p.head];
-                  head[i] = val;
-                  patch({ head });
-                }}
-              />
-            ))}
+          {!p.auto && <HindiPair type="head" />}
         </details>
       )}
     </>

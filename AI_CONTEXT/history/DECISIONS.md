@@ -14,3 +14,7 @@
 | Keep cleanup off by default | Recovery stays possible until an owner explicitly configures expiry. |
 
 When a decision changes, record its replacement, user-approved reason, migration impact and associated commit or change label.
+
+## Auto Hindi · 2026-12-27
+
+Keep conversion local with railway vocabulary and phonetic fallback to avoid translation fees. Review suggested spellings before printing.
