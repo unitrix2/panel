@@ -1,3 +1,4 @@
+import { startSSO, hasTicket } from "./client";
 import { SignIn } from "./SignIn";
 import { LetterSettings, Appearance, PasswordSettings } from "./Brand";
 import { Palette, FileText, LockKeyhole } from "lucide-react";
@@ -47,6 +48,10 @@ export function CloudGate({ children }: { children: React.ReactNode }) {
     [open, toggle] = useState(false),
     [error, fail] = useState("");
   useEffect(() => {
+    const ticketChanged = () => {
+      if (hasTicket()) location.reload();
+    };
+    window.addEventListener("hashchange", ticketChanged);
     const adminRoute = /^\/admin\/?$/.test(location.pathname);
     connect()
       .then(async () => {
@@ -78,6 +83,7 @@ export function CloudGate({ children }: { children: React.ReactNode }) {
 
     window.addEventListener("rail-account", login);
     return () => {
+      window.removeEventListener("hashchange", ticketChanged);
       window.removeEventListener("rail-account", login);
       window.removeEventListener("rail-admin", control);
     };
@@ -86,7 +92,8 @@ export function CloudGate({ children }: { children: React.ReactNode }) {
     return (
       <div className="loading">
         {error}
-        <button onClick={() => location.reload()}>Retry</button>
+        <button onClick={startSSO}>Sign in with SSO</button>
+        <button onClick={() => location.reload()}>Return to RailStudio</button>
       </div>
     );
   if (!ready) return <div className="loading">Opening RailStudio…</div>;

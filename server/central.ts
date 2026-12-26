@@ -1,0 +1,57 @@
+import { decodeJwt } from "jose";
+import { central, toolId } from "../src/cloud/central";
+export async function verifyLaunch(ticket: unknown) {
+  if (typeof ticket !== "string" || ticket.length > 8192)
+    throw Error("Invalid ticket");
+  const claims = decodeJwt(ticket);
+  const now = Date.now() / 1000;
+  if (
+    claims.appId !== "sso-ticket:" + toolId ||
+    !claims.jti ||
+    !claims.sub ||
+    !claims.exp ||
+    !claims.iat ||
+    claims.exp <= now ||
+    claims.iat > now + 10 ||
+    claims.exp - claims.iat > 60
+  )
+    throw Error("Invalid launch");
+  // Introspection returns the underlying session appId. Check the exact signed
+  // ticket's audience above and require the same subject and live session below.
+  const [auth, policy] = await Promise.all([
+    fetch(central + "/api/auth/sso/introspect", {
+      method: "POST",
+      redirect: "error",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: ticket }),
+      signal: AbortSignal.timeout(9500),
+    }),
+    fetch(central + "/api/tools/" + toolId + "/policy", {
+      redirect: "error",
+      headers: { "Cache-Control": "no-cache" },
+      signal: AbortSignal.timeout(9500),
+    }),
+  ]);
+  if (!auth.ok || !policy.ok) throw Error("Central unavailable");
+  const v: any = await auth.json(),
+    p: any = await policy.json();
+  if (
+    v.active !== true ||
+    v.account?.status !== "ACTIVE" ||
+    v.account.id !== claims.sub ||
+    v.sessionId !== claims.jti ||
+    p.id !== toolId ||
+    p.isActive !== true ||
+    p.ssoMode === "PUBLIC_OPEN" ||
+    claims.exp <= Date.now() / 1000
+  )
+    throw Error("Central access denied");
+  return {
+    subject: claims.sub,
+    hrms: String(v.account.hrmsId || "")
+      .replace(/[^a-z0-9_-]/gi, "")
+      .slice(0, 20)
+      .toLowerCase(),
+    expiry: claims.exp * 1000,
+  };
+}

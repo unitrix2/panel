@@ -259,4 +259,66 @@ assert.equal((await call("projects")).length, 2);
 console.log(
   "PASS version conflict, shared master, copy, isolated permissions, activity and repeat migration",
 );
+
+const realFetch = globalThis.fetch;
+const tool = "94b21b82-e78e-4267-aaaa-811e72a64ca8";
+const now = Math.floor(Date.now() / 1000);
+function testTicket(id, offset = 0, app = tool) {
+  const claims = {
+    sub: id,
+    jti: "mock-" + id,
+    appId: "sso-ticket:" + app,
+    iat: now + offset,
+    exp: now + offset + 60,
+  };
+  return (
+    "e30." + Buffer.from(JSON.stringify(claims)).toString("base64url") + ".mock"
+  );
+}
+let active = true;
+globalThis.fetch = async (url, init) => {
+  assert.ok(
+    String(url).startsWith("https://cnb-depot.clickworld.workers.dev/api/"),
+  );
+  if (String(url).endsWith("/policy"))
+    return Response.json({
+      id: tool,
+      isActive: true,
+      ssoMode: "CENTRAL_SSO_STRICT",
+    });
+  const { sub, jti } = JSON.parse(
+    Buffer.from(JSON.parse(init.body).token.split(".")[1], "base64url"),
+  );
+  return Response.json({
+    active,
+    account: {
+      id: sub,
+      status: "ACTIVE",
+      hrmsId: "Tester",
+      role: "SUPER_ADMIN",
+    },
+    sessionId: jti,
+    appId: "depot-core",
+  });
+};
+await call("logout");
+const first = testTicket("person");
+await call("sso", { ticket: first });
+const u = (await call("session")).me;
+assert.equal(u.role, "user");
+assert.equal(u.depot, "CNB");
+await call("sso", { ticket: first }, 409);
+await call("logout");
+await call("sso", { ticket: testTicket("person", 1) });
+assert.equal((await call("session")).me.id, u.id);
+await call("sso", { ticket: testTicket("second") });
+assert.notEqual((await call("session")).me.id, u.id);
+await call("sso", { ticket: testTicket("other", -90) }, 401);
+await call("sso", { ticket: testTicket("other", 0, "wrong") }, 401);
+active = false;
+await call("sso", { ticket: testTicket("blocked") }, 401);
+globalThis.fetch = realFetch;
+console.log(
+  "PASS central SSO after logout, re-entry, account switch, audience, replay, expiry, inactive",
+);
 db.close();

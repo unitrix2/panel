@@ -16,7 +16,10 @@ export async function protectedPdf(
     throw Error("PDF exceeds 20 MB. Export fewer boards at once.");
   const r = await fetch("/api/protect?kind=" + kind, {
     method: "POST",
-    headers: { "Content-Type": "application/pdf" },
+    headers: {
+      "Content-Type": "application/pdf",
+      "X-Rail-User": session?.me?.id ?? "guest",
+    },
     body: blob,
     signal,
   });

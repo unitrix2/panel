@@ -1,3 +1,4 @@
+import { startSSO } from "./client";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -260,9 +261,14 @@ export function SignIn({
         ) : (
           <>
             <div className="authOr">or continue with</div>
-            <button className="authSso" disabled>
+            <button
+              type="button"
+              className="authSso liveSso"
+              disabled={busy}
+              onClick={startSSO}
+            >
               <Building2 />
-              Sign in with SSO <small>Coming soon</small>
+              Sign in with SSO <small>CNB</small>
             </button>
             <div className="authGoogle" ref={host} hidden={!loaded} />
             {!loaded && (

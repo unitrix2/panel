@@ -189,3 +189,12 @@
     animation: none;
   }
 }
+
+.authCard .liveSso {
+  color: var(--ink);
+  cursor: pointer;
+}
+.authCard .liveSso:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}

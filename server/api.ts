@@ -1,3 +1,4 @@
+import { verifyLaunch } from "./central";
 import { protect, seal } from "./pdf";
 import { rights, access } from "../src/cloud/rights";
 import { createClient, type Client } from "@libsql/client/web";
@@ -174,6 +175,9 @@ export async function api(req: Request, env: Env, db: Client) {
       sid,
       now,
     );
+    const expected = req.headers.get("x-rail-user");
+    if (expected && path !== "sso" && expected !== (me?.id ?? "guest"))
+      return send({ error: "Account changed. Reload RailStudio." }, 409);
     const googleId = env.GOOGLE_CLIENT_ID || settings.googleClient || "";
     const owner = me?.role === "owner";
     const depot = (code: string) =>
@@ -193,6 +197,77 @@ export async function api(req: Request, env: Env, db: Client) {
         target,
         now,
       );
+    if (path === "sso") {
+      const verified = await verifyLaunch(b.ticket).catch(() => null);
+      check(
+        verified,
+        "Central sign-in could not be verified. Launch again from Tools.",
+        401,
+      );
+      const { subject, hrms, expiry } = verified;
+      await exec("DELETE FROM rs_launch_used WHERE expires<=?", now);
+      const used = await exec(
+        "INSERT OR IGNORE INTO rs_launch_used VALUES(?,?)",
+        hash(b.ticket.split(".")[1]),
+        expiry,
+      );
+      check(
+        used.rowsAffected,
+        "This launch has already been used. Start SSO again.",
+        409,
+      );
+      let link = await one(
+        "SELECT uid FROM rs_central WHERE subject=?",
+        subject,
+      );
+      if (!link) {
+        check(depot("CNB"), "CNB depot is not configured.", 403);
+        const id = hash("cnb-sso:" + subject);
+        const name = "sso-" + (hrms || "user") + "-" + id.slice(0, 10);
+        await db.batch(
+          [
+            {
+              sql: "INSERT OR IGNORE INTO rs_users(id,username,role,depot,status,created) VALUES(?,?,'user','CNB','active',?)",
+              args: [id, name, now],
+            },
+            {
+              sql: "INSERT OR IGNORE INTO rs_central SELECT ?,id FROM rs_users WHERE id=?",
+              args: [subject, id],
+            },
+          ],
+          "write",
+        );
+        link = await one("SELECT uid FROM rs_central WHERE subject=?", subject);
+      }
+      const user = await one(
+        "SELECT id,depot,status FROM rs_users WHERE id=?",
+        link?.uid || "",
+      );
+      check(
+        user?.status === "active" && depot(String(user.depot)),
+        "RailStudio account unavailable. Contact your administrator.",
+        403,
+      );
+      const token = rand();
+      await db.batch(
+        [
+          {
+            sql: "DELETE FROM rs_sessions WHERE token=? OR expires<=?",
+            args: [sid, now],
+          },
+          {
+            sql: "INSERT INTO rs_sessions VALUES(?,?,?)",
+            args: [hash(token), user.id, now + 43200000],
+          },
+          {
+            sql: "INSERT INTO rs_events(uid,depot,action,target,created) VALUES(?,?,?,?,?)",
+            args: [user.id, user.depot, "SSO sign-in", "CNB Tools", now],
+          },
+        ],
+        "write",
+      );
+      return send({ ok: true, uid: user.id }, 200, cookie(token));
+    }
     if (path === "session")
       return send({
         me: me || null,

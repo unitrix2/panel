@@ -1,3 +1,4 @@
+import { launch, central, toolId } from "./central";
 import type { Power, Rules } from "./rights";
 import directory from "../features/demand/defaults.json";
 import { applyDirectory } from "../features/demand/directory";
@@ -54,7 +55,10 @@ export async function api<T = any>(
 ): Promise<T> {
   const r = await fetch("/api/" + path, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(session ? { "X-Rail-User": session.me?.id ?? "guest" } : {}),
+    },
     body: JSON.stringify(body),
   });
   if (!r.headers.get("content-type")?.includes("application/json"))
@@ -63,9 +67,28 @@ export async function api<T = any>(
   if (!r.ok) throw Error(data.error || "Request failed");
   return data;
 }
+export function startSSO() {
+  sessionStorage.setItem("rail-sso-start", String(Date.now()));
+  location.assign(launch);
+}
+export function hasTicket() {
+  return new URLSearchParams(location.hash.slice(1)).has("sso_ticket");
+}
 export async function connect() {
   if (!cloud) return;
+  let uid: string | undefined;
+  if (hasTicket()) {
+    const q = new URLSearchParams(location.hash.slice(1));
+    history.replaceState(null, "", location.pathname + location.search);
+    if (q.get("tool_id") !== toolId || q.get("sso_origin") !== central)
+      throw Error("Unrecognised RailStudio launch. Start SSO again.");
+    const result = await api("sso", { ticket: q.get("sso_ticket") });
+    uid = result.uid;
+    sessionStorage.removeItem("rail-sso-start");
+  }
   session = await api<Session>("session");
+  if (uid && session.me?.id !== uid)
+    throw Error("SSO session did not open. Allow cookies and retry.");
   applyDirectory(session.settings);
 }
 export async function permit() {
