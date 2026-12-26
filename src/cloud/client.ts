@@ -1,4 +1,4 @@
-import { launch, central, toolId } from "./central";
+import { launch, central, pages, toolId } from "./central";
 import type { Power, Rules } from "./rights";
 import directory from "../features/demand/defaults.json";
 import { applyDirectory } from "../features/demand/directory";
@@ -80,7 +80,10 @@ export async function connect() {
   if (hasTicket()) {
     const q = new URLSearchParams(location.hash.slice(1));
     history.replaceState(null, "", location.pathname + location.search);
-    if (q.get("tool_id") !== toolId || q.get("sso_origin") !== central)
+    if (
+      q.get("tool_id") !== toolId ||
+      ![central, pages].includes(q.get("sso_origin") || "")
+    )
       throw Error("Unrecognised RailStudio launch. Start SSO again.");
     const result = await api("sso", { ticket: q.get("sso_ticket") });
     uid = result.uid;

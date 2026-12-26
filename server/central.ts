@@ -1,6 +1,10 @@
 import { decodeJwt } from "jose";
 import { central, toolId } from "../src/cloud/central";
-export async function verifyLaunch(ticket: unknown) {
+export async function verifyLaunch(
+  ticket: unknown,
+  service?: { fetch: typeof fetch },
+) {
+  const request = service ? service.fetch.bind(service) : fetch;
   if (typeof ticket !== "string" || ticket.length > 8192)
     throw Error("Invalid ticket");
   const claims = decodeJwt(ticket);
@@ -19,20 +23,21 @@ export async function verifyLaunch(ticket: unknown) {
   // Introspection returns the underlying session appId. Check the exact signed
   // ticket's audience above and require the same subject and live session below.
   const [auth, policy] = await Promise.all([
-    fetch(central + "/api/auth/sso/introspect", {
+    request(central + "/api/auth/sso/introspect", {
       method: "POST",
       redirect: "error",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token: ticket }),
       signal: AbortSignal.timeout(9500),
     }),
-    fetch(central + "/api/tools/" + toolId + "/policy", {
+    request(central + "/api/tools/" + toolId + "/policy", {
       redirect: "error",
       headers: { "Cache-Control": "no-cache" },
       signal: AbortSignal.timeout(9500),
     }),
   ]);
-  if (!auth.ok || !policy.ok) throw Error("Central unavailable");
+  if (!auth.ok || !policy.ok)
+    throw Error("Central unavailable " + auth.status + "/" + policy.status);
   const v: any = await auth.json(),
     p: any = await policy.json();
   if (
@@ -48,6 +53,12 @@ export async function verifyLaunch(ticket: unknown) {
     throw Error("Central access denied");
   return {
     subject: claims.sub,
+    role:
+      v.account.role === "SUPER_ADMIN"
+        ? "owner"
+        : v.account.role === "ADMIN"
+          ? "admin"
+          : "user",
     hrms: String(v.account.hrmsId || "")
       .replace(/[^a-z0-9_-]/gi, "")
       .slice(0, 20)

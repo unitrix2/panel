@@ -275,7 +275,8 @@ function testTicket(id, offset = 0, app = tool) {
     "e30." + Buffer.from(JSON.stringify(claims)).toString("base64url") + ".mock"
   );
 }
-let active = true;
+let active = true,
+  centralRole = "SUPER_ADMIN";
 globalThis.fetch = async (url, init) => {
   assert.ok(
     String(url).startsWith("https://cnb-depot.clickworld.workers.dev/api/"),
@@ -295,7 +296,7 @@ globalThis.fetch = async (url, init) => {
       id: sub,
       status: "ACTIVE",
       hrmsId: "Tester",
-      role: "SUPER_ADMIN",
+      role: centralRole,
     },
     sessionId: jti,
     appId: "depot-core",
@@ -305,12 +306,19 @@ await call("logout");
 const first = testTicket("person");
 await call("sso", { ticket: first });
 const u = (await call("session")).me;
-assert.equal(u.role, "user");
+assert.equal(u.role, "owner");
+centralRole = "ADMIN";
 assert.equal(u.depot, "CNB");
 await call("sso", { ticket: first }, 409);
 await call("logout");
 await call("sso", { ticket: testTicket("person", 1) });
 assert.equal((await call("session")).me.id, u.id);
+assert.equal((await call("session")).me.role, "admin");
+for (const [i, r] of ["SUPERVISOR", "STAFF"].entries()) {
+  centralRole = r;
+  await call("sso", { ticket: testTicket("person", i + 2) });
+  assert.equal((await call("session")).me.role, "user");
+}
 await call("sso", { ticket: testTicket("second") });
 assert.notEqual((await call("session")).me.id, u.id);
 await call("sso", { ticket: testTicket("other", -90) }, 401);

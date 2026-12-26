@@ -118,6 +118,7 @@ function check(ok: unknown, msg = "Access denied", status = 403): asserts ok {
   if (!ok) throw send({ error: msg }, status);
 }
 type Env = {
+  CNB?: { fetch: typeof fetch };
   TURSO_DATABASE_URL: string;
   TURSO_AUTH_TOKEN: string;
   PDF_INITIAL?: string;
@@ -198,13 +199,23 @@ export async function api(req: Request, env: Env, db: Client) {
         now,
       );
     if (path === "sso") {
-      const verified = await verifyLaunch(b.ticket).catch(() => null);
+      const verified = await verifyLaunch(b.ticket, env.CNB).catch((error) => {
+        console.warn(
+          "SSO verification failed",
+          /^(Invalid launch|Invalid ticket|Central unavailable \d+\/\d+|Central access denied)$/.test(
+            error?.message,
+          )
+            ? error.message
+            : "Invalid response or transport error",
+        );
+        return null;
+      });
       check(
         verified,
         "Central sign-in could not be verified. Launch again from Tools.",
         401,
       );
-      const { subject, hrms, expiry } = verified;
+      const { subject, hrms, expiry, role } = verified;
       await exec("DELETE FROM rs_launch_used WHERE expires<=?", now);
       const used = await exec(
         "INSERT OR IGNORE INTO rs_launch_used VALUES(?,?)",
@@ -252,8 +263,12 @@ export async function api(req: Request, env: Env, db: Client) {
       await db.batch(
         [
           {
-            sql: "DELETE FROM rs_sessions WHERE token=? OR expires<=?",
-            args: [sid, now],
+            sql: "DELETE FROM rs_sessions WHERE token=? OR expires<=? OR (uid=? AND EXISTS(SELECT 1 FROM rs_users WHERE id=? AND role<>?))",
+            args: [sid, now, user.id, user.id, role],
+          },
+          {
+            sql: "UPDATE rs_users SET role=? WHERE id=? AND status='active'",
+            args: [role, user.id],
           },
           {
             sql: "INSERT INTO rs_sessions VALUES(?,?,?)",
@@ -723,6 +738,13 @@ export async function api(req: Request, env: Env, db: Client) {
     }
     if (path === "change") {
       check(staff && depot(b.depot));
+      check(
+        !(await one("SELECT uid FROM rs_central WHERE uid=?", b.id)) ||
+          (await one("SELECT role FROM rs_users WHERE id=?", b.id))?.role ===
+            b.role,
+        "Manage SSO roles in CNB",
+        403,
+      );
       if (!owner)
         check(
           b.depot === me.depot &&
