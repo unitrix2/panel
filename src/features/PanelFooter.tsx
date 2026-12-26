@@ -11,6 +11,7 @@ export const designs = [
   ["angles", "Geometric Corners", "#2462ee"],
   ["train", "Train Silhouette", "#ffffff"],
   ["sweep", "Aerodynamic Sweep", "#ff8517", "#08893f"],
+  ["diamond", "Diamond V", "#ffffff"],
   ["minimal", "Minimal Border", "#e9b324"],
 ] as const;
 export const preset = (id?: string) =>
@@ -238,6 +239,23 @@ function pattern(
           )}
         </>
       );
+    case "diamond": {
+      const tip = 9 + gap;
+      return (
+        <>
+          <path d="M0 -112L610 -4L1220 -112V0H0Z" />
+          <path
+            fill={accent}
+            opacity=".8"
+            d="M0 -112L610 -4L1220 -112V-102L610 0L0 -102Z"
+          />
+          <g transform={`translate(610 ${-tip})`}>
+            <path d="M-305 -49L0 -98L305 -49L0 0Z" />
+            <path fill={accent} opacity=".8" d="M-305 -49L0 -98L305 -49L0 0Z" />
+          </g>
+        </>
+      );
+    }
     case "minimal":
       return (
         <>
