@@ -25,21 +25,27 @@ export async function verifyLaunch(
   const [auth, policy] = await Promise.all([
     request(central + "/api/auth/sso/introspect", {
       method: "POST",
-      redirect: "error",
+      redirect: "manual",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token: ticket }),
       signal: AbortSignal.timeout(9500),
     }),
     request(central + "/api/tools/" + toolId + "/policy", {
-      redirect: "error",
+      redirect: "manual",
       headers: { "Cache-Control": "no-cache" },
       signal: AbortSignal.timeout(9500),
     }),
-  ]);
+  ]).catch(() => {
+    throw Error("Central transport");
+  });
   if (!auth.ok || !policy.ok)
     throw Error("Central unavailable " + auth.status + "/" + policy.status);
-  const v: any = await auth.json(),
-    p: any = await policy.json();
+  const v: any = await auth.json().catch(() => {
+      throw Error("Central format");
+    }),
+    p: any = await policy.json().catch(() => {
+      throw Error("Central format");
+    });
   if (
     v.active !== true ||
     v.account?.status !== "ACTIVE" ||

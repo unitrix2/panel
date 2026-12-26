@@ -200,10 +200,23 @@ export async function api(req: Request, env: Env, db: Client) {
         now,
       );
     if (path === "sso") {
+      let stage = "ticket";
       const verified = await verifyLaunch(b.ticket, env.CNB).catch((error) => {
+        stage =
+          (
+            {
+              "Central format": "format",
+              "Central transport": "connection",
+              "Central access denied": "access",
+              "Invalid launch": "expired",
+            } as Record<string, string>
+          )[error?.message] ||
+          (error?.message?.startsWith("Central unavailable")
+            ? "service"
+            : "ticket");
         console.warn(
           "SSO verification failed",
-          /^(Invalid launch|Invalid ticket|Central unavailable \d+\/\d+|Central access denied)$/.test(
+          /^(Central format|Central transport|Invalid launch|Invalid ticket|Central unavailable \d+\/\d+|Central access denied)$/.test(
             error?.message,
           )
             ? error.message
@@ -213,7 +226,9 @@ export async function api(req: Request, env: Env, db: Client) {
       });
       check(
         verified,
-        "Central sign-in could not be verified. Launch again from Tools.",
+        "Central sign-in could not be verified (" +
+          stage +
+          "). Launch again from Tools.",
         401,
       );
       const { subject, hrms, expiry, verifiedId } = verified;
